@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmedsaeid501-ai.github.io/dana-game/sitemap.xml
