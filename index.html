@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دانة — غُص بحثًا عن الإجابة النادرة</title>
+<meta name="claude:search" content="دانة: لعبة ألغاز عربية بطابع الغوص على اللؤلؤ؛ كائن بحري يطفو على السطح ثم يغوص أعمق كلما كانت إجابتك الصحيحة أندر. فيها غوصة يومية وأرشيف وغوص لا نهائي وسباق أكسجين وشبكة الصياد ووضع «مع التيار»، ولعب جماعي برمز غرفة أو على جهاز واحد، وموسوعة كائنات الأعماق. A rare-answer Arabic trivia game with a deep-sea descent.">
+<meta name="description" content="دانة: لعبة ألغاز عربية، كلما كانت إجابتك أندر غُصت أعمق. غوصة يومية، أنماط متعددة، والعب مع أصدقائك برمز غرفة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e6;--muted:#a9cdd6;--coral:#ff7a59;--gold:#ffd27a;--teal:#58d3e6;--card:rgba(3,20,33,.78);--line:rgba(170,225,240,.2);--hd:"Lalezar","IBM Plex Sans Arabic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:#01070d;scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--hd);font-weight:400;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 22px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pri{background:var(--coral);color:#2a0d05;box-shadow:0 6px 0 #b8452c}
+.pri:active{transform:translateY(3px);box-shadow:0 3px 0 #b8452c}
+.sec{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.ghost{background:none;border:1px solid var(--line);min-height:44px;padding:6px 14px;font-weight:600;font-size:15px}
+input[type=text],input[inputmode]{min-height:52px;font-size:18px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.3);padding:8px 14px;width:100%}
+input:focus{border-color:var(--gold);outline:none}
+
+/* ===== العالم ===== */
+#world{position:fixed;inset:0 0 auto 0;z-index:0;will-change:transform}
+#world.anim{transition:transform 1.6s cubic-bezier(.45,.05,.25,1)}
+#world .d{position:absolute}
+#world .glow{filter:drop-shadow(0 0 8px rgba(140,240,255,.7))}
+.waves{position:absolute;left:0;right:0;height:40px;overflow:hidden}
+.waves svg{position:absolute;width:200%;height:40px;animation:wv 9s linear infinite}
+.waves svg+svg{animation-duration:14s;opacity:.55;top:6px}
+@keyframes wv{to{transform:translateX(50%)}}
+.cloud{animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateX(-10vw)}to{transform:translateX(10vw)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.swim{animation:swim 4s ease-in-out infinite}
+@keyframes swim{50%{transform:translate(-14px,6px)}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity 1.5s}
+#snow i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:rgba(220,245,255,.7);animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh)}}
+#buddy{position:fixed;z-index:3;left:0;top:0;width:150px;pointer-events:none;transform:translate(var(--bx),var(--by));will-change:transform}
+#buddy.move{transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
+#buddy .in{transition:transform .6s}
+#buddy svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+#buddy.hop .in{animation:hop 1s ease-in}
+@keyframes hop{30%{transform:translateY(-70px) rotate(-25deg)}100%{transform:translateY(60px) rotate(40deg)}}
+#buddy.sad .in{animation:sad .5s}
+@keyframes sad{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#buddy.joy .in{animation:joy .7s}
+@keyframes joy{40%{transform:translateY(-16px) scale(1.12)}}
+.fl{transform-origin:center;animation:flap 1.4s ease-in-out infinite}
+@keyframes flap{50%{transform:rotate(-14deg)}}
+.tent{animation:tent 2s ease-in-out infinite}
+@keyframes tent{50%{transform:translateX(3px) skewX(6deg)}}
+.splash{position:fixed;z-index:2;width:160px;height:40px;border:3px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;animation:spl 1s ease-out forwards}
+@keyframes spl{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+
+/* ===== المقياس الجانبي ===== */
+#gauge{position:fixed;z-index:2;left:16px;top:90px;bottom:40px;width:64px;display:none;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-align:center}
+#gauge.on{display:flex}
+#gauge .tube{flex:1;width:6px;border-radius:4px;background:rgba(255,255,255,.12);position:relative}
+#gauge .mk{position:absolute;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);transition:top 1.6s cubic-bezier(.45,.05,.25,1)}
+#gauge .tk{position:absolute;left:12px;font-size:11px;white-space:nowrap;transform:translateY(-50%);opacity:.7}
+#gauge b{font-family:var(--hd);font-weight:400;font-size:22px;color:var(--gold);line-height:1}
+
+/* ===== الهيكل ===== */
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px clamp(12px,3vw,32px);pointer-events:none}
+header>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--hd);font-size:30px;font-weight:400;background:rgba(3,20,33,.35);backdrop-filter:blur(6px);padding:2px 14px 2px 10px;min-height:48px}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav button{background:rgba(3,20,33,.55);backdrop-filter:blur(6px);border:1px solid var(--line);min-height:44px;padding:6px 14px;font-weight:600;font-size:15px}
+nav svg{width:20px;height:20px;vertical-align:-4px}
+main{position:relative;z-index:4}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1100px;margin:auto;padding:0 clamp(16px,4vw,40px)}
+.panel{max-width:780px;margin:auto;padding:84px 16px 60px}
+
+/* ===== الرئيسية ===== */
+.hero{height:100vh;min-height:560px;position:relative;text-align:center}
+.hero .ttl{position:absolute;top:13vh;left:0;right:0}
+.hero h1{font-size:clamp(84px,16vw,170px);color:#fff;text-shadow:0 4px 0 #2f8fb5,0 10px 30px rgba(0,60,100,.35);letter-spacing:0}
+.hero .tag{font-size:clamp(17px,2.4vw,22px);color:#0c4a66;font-weight:700;margin-top:4px}
+.hero .go{position:absolute;left:0;right:0;top:72vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px}
+.hero .go .pri{font-size:clamp(20px,3vw,26px);padding:14px 40px;min-height:64px;border-radius:18px}
+.hero .go small{color:var(--muted);font-size:15px}
+.hero .links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hint-down{position:absolute;bottom:18px;left:0;right:0;color:var(--muted);font-size:14px;animation:bob 2.4s infinite}
+section.blk{padding:56px 0}
+section.blk>h2{font-size:clamp(34px,5vw,48px);margin-bottom:6px}
+section.blk>p{color:var(--muted);margin:0 0 24px;max-width:46em}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(6px);transition:transform .2s,border-color .2s;min-height:190px}
+.mode:hover,.mode:focus-visible{transform:translateY(-4px);border-color:var(--gold)}
+.mode:focus-visible{outline:3px solid var(--gold)}
+.mode svg{width:44px;height:44px}
+.mode h3{font-size:28px;margin-top:4px}
+.mode p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.mode .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;background:rgba(255,255,255,.08);border-radius:99px;padding:2px 10px;color:var(--ink)}
+.mode.big{grid-column:span 2;background:linear-gradient(135deg,rgba(255,122,89,.22),rgba(3,20,33,.85));border-color:rgba(255,122,89,.5)}
+.zones{display:grid;gap:12px}
+.zone{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.zone b{font-family:var(--hd);font-weight:400;font-size:24px;line-height:1.1;display:block}
+.zone span{color:var(--gold);font-size:14px}
+.zone p{margin:0;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 16px 40px}
+
+/* ===== اللعب ===== */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px;backdrop-filter:blur(6px)}
+.bar b{color:var(--ink)}
+.bar .mini{display:none;width:44px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.dots i.done{background:var(--muted)}.dots i.cur{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.tanks{display:flex;gap:4px}
+.tanks i{width:12px;height:22px;border-radius:6px;border:2px solid var(--teal)}
+.tanks i.full{background:var(--teal)}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,34px);backdrop-filter:blur(8px)}
+.card .cat{color:var(--gold);font-weight:600;font-size:15px}
+.card h2{font-size:clamp(32px,5.2vw,48px);margin:8px 0 20px}
+.timer{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--gold));transform-origin:right}
+.tleft{font-family:var(--hd);font-size:26px;color:var(--gold);float:inline-end;margin-top:-10px;line-height:1}
+.ansf{display:flex;gap:10px;flex-wrap:wrap}
+.ansf input{flex:1 1 220px;min-height:58px;font-size:21px}
+.ansf button{font-size:19px}
+.hint{color:var(--muted);font-size:14px;margin-top:10px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.verdict{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:12px 0 18px}
+.verdict svg{width:110px;height:110px}
+.verdict h3{font-size:32px}
+.verdict .pts{font-family:var(--hd);font-size:46px;color:var(--gold);line-height:1}
+.verdict p{margin:4px 0 0;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cols h4,.card h4{margin:0 0 8px;font-size:16px;color:var(--muted);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:10px;align-items:center;margin-bottom:6px;font-size:16px}
+.row .bx{position:relative;padding:5px 10px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.05)}
+.row .bx i{position:absolute;inset-block:0;inset-inline-start:0;background:rgba(169,205,214,.22);border-radius:8px}
+.row .bx span{position:relative}
+.row.me .bx{outline:2px solid var(--gold)}
+.row.me .bx i{background:rgba(255,210,122,.35)}
+.row em{font-style:normal;color:var(--muted);font-size:14px}
+.fact{margin-top:18px;padding:12px 16px;border-radius:14px;background:rgba(88,211,230,.1);border-inline-start:4px solid var(--teal);font-size:15px}
+.fact b{color:var(--teal)}
+details.all{margin-top:14px}
+details.all summary{cursor:pointer;color:var(--muted);font-size:15px;min-height:32px}
+.allans{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.allans span{font-size:14px;background:rgba(255,255,255,.06);border-radius:8px;padding:2px 8px}
+.allans span em{font-style:normal;color:var(--muted);font-size:12px;margin-inline-start:4px}
+.next{margin-top:20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.caught{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:40px}
+.caught span{background:rgba(255,210,122,.15);border:1px solid rgba(255,210,122,.4);border-radius:99px;padding:4px 12px;font-size:15px;animation:pop .3s}
+.caught span em{font-style:normal;color:var(--gold);margin-inline-start:6px}
+@keyframes pop{from{transform:scale(.4)}}
+.flash{font-family:var(--hd);font-size:26px;min-height:36px;margin-top:10px}
+.flash.ok{color:var(--gold)}.flash.no{color:var(--coral)}
+/* نتائج جماعية */
+.grp .row{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) 72px}
+.grp .row b{font-weight:600;display:flex;align-items:center;gap:6px}
+.grp .row b svg{width:28px;flex:none}
+.tag2{font-size:12px;border-radius:99px;padding:1px 8px;background:rgba(88,211,230,.18);color:var(--teal);margin-inline-start:6px;white-space:nowrap}
+.tag2.dup{background:rgba(255,122,89,.18);color:var(--coral)}
+.board .row{grid-template-columns:34px minmax(0,1fr) 72px}
+.board .rk{font-family:var(--hd);font-size:22px;color:var(--gold);text-align:center}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:20px 0}
+.podium div{text-align:center;width:min(30%,150px)}
+.podium svg{width:70%;height:auto}
+.podium .st{border-radius:12px 12px 0 0;background:rgba(255,210,122,.18);font-family:var(--hd);font-size:30px;color:var(--gold);padding-top:6px}
+.podium .nm{font-weight:700;overflow-wrap:break-word;line-height:1.3;margin-bottom:4px}
+/* النهاية */
+.endc{text-align:center}
+.endc h2{font-size:clamp(36px,6vw,56px)}
+.endc .total{font-family:var(--hd);font-size:clamp(72px,13vw,120px);color:var(--gold);line-height:1;margin:12px 0 0}
+.endc .sub{color:var(--muted);margin-bottom:10px}
+.pearls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0}
+.pearls div{width:clamp(62px,11vw,88px);font-size:12px;color:var(--muted)}
+.pearls svg{width:100%;height:auto}
+.endt{text-align:start;margin-top:10px}
+.endt .row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 58px}
+pre.share{white-space:pre-wrap;font:inherit;font-size:15px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:420px;margin:16px auto 0;text-align:center}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+/* لوبي */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.code{font-family:var(--hd);font-size:clamp(52px,10vw,80px);letter-spacing:.12em;color:var(--gold);direction:ltr;text-align:center;line-height:1.1}
+.plist{display:grid;gap:8px;margin:12px 0}
+.plist div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 12px}
+.plist svg{width:40px;flex:none}
+.plist small{color:var(--muted);margin-inline-start:auto}
+.opts{display:grid;gap:12px;margin:14px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg>span{min-width:6.5em;color:var(--muted);font-size:15px}
+.seg button{min-height:44px;padding:6px 14px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.status{font-size:14px;color:var(--muted);margin-top:8px}
+.status.bad{color:var(--coral)}
+.names{display:grid;gap:8px;margin:12px 0}
+.names div{display:flex;gap:8px}
+.names button{min-height:52px;padding:6px 14px}
+.handoff{text-align:center;padding:30px 10px}
+.handoff h2{font-size:clamp(40px,8vw,64px);color:var(--gold);margin:10px 0}
+/* الموسوعة */
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.coll>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.coll svg{width:100%;height:110px}
+.coll b{font-family:var(--hd);font-weight:400;font-size:22px;display:block}
+.coll small{color:var(--gold)}
+.coll p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.coll .lock svg{filter:brightness(0) opacity(.35)}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.skin{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.skin:focus-visible{outline:3px solid var(--gold)}
+.skin[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 20px rgba(255,210,122,.3)}
+.skin:disabled{cursor:not-allowed}
+.skin svg{width:100%;height:90px}
+.skin b{display:block;font-size:15px}
+.skin small{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.stats b{display:block;font-family:var(--hd);font-weight:400;font-size:34px;color:var(--gold);line-height:1.2}
+.stats span{color:var(--muted);font-size:14px}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.arch button{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px;min-height:80px}
+.arch button b{font-family:var(--hd);font-weight:400;font-size:26px}
+.arch button small{color:var(--muted);font-weight:400}
+.arch button.done{border-color:var(--gold)}
+#toast{position:fixed;z-index:9;left:50%;bottom:24px;width:min(92vw,480px);transform:translate(-50%,140%);background:#0b2c3d;border:1px solid var(--gold);border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:12px;max-width:92vw;transition:transform .4s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast{opacity:0;visibility:hidden}#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+#toast svg{width:56px;flex:none}
+.h2p{font-size:clamp(34px,5vw,46px);margin-bottom:10px}
+.muted{color:var(--muted)}
+@media(max-width:900px){#gauge{display:none!important}}
+@media(max-width:760px){
+ body{font-size:16px}
+ .mode.big{grid-column:auto}
+ .zone{grid-template-columns:1fr;gap:4px}
+ .cols,.two{grid-template-columns:1fr}
+ .verdict{grid-template-columns:80px minmax(0,1fr)}.verdict svg{width:80px;height:80px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bar .mini{display:block}
+ nav .lbl{display:none}
+ .logo{font-size:26px}
+ .grp .row{grid-template-columns:minmax(0,1fr) 60px}.grp .row>span{grid-column:1;grid-row:2;font-size:15px}.grp .row>em{grid-row:1/3;grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="world" aria-hidden="true"></div>
+<div id="snow" aria-hidden="true"></div>
+<div id="buddy" aria-hidden="true"><div class="in"></div></div>
+<div id="gauge" aria-hidden="true"><span>العمق</span><div class="tube" id="gTube"><div class="mk" id="gMk" style="top:0"></div></div><b id="gNum">٠</b><span id="gZone"></span></div>
+
+<header>
+ <button class="logo" id="goHome" aria-label="دانة، الصفحة الرئيسية"><svg viewBox="0 0 40 40"><defs><radialGradient id="lgP" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#efe2cc"/><stop offset="1" stop-color="#b9a98f"/></radialGradient></defs><circle cx="20" cy="20" r="16" fill="url(#lgP)"/><circle cx="14" cy="13" r="4" fill="#fff"/></svg>دانة</button>
+ <nav>
+  <button id="nSound" aria-label="الصوت"></button>
+  <button id="nColl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c3-5 9-6 13-3l5-3-1 6 1 6-5-3c-4 3-10 2-13-3z"/></svg> <span class="lbl">الكائنات</span></button>
+  <button id="nStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> <span class="lbl">إحصائياتي</span></button>
+ </nav>
+</header>
+
+<main>
+<!-- الرئيسية -->
+<section class="view on" id="v-home">
+ <div class="hero">
+  <div class="ttl"><h1>دانة</h1><div class="tag">كلما ندرت إجابتك… غُصتَ أعمق</div></div>
+  <div class="go">
+   <button class="pri" id="bDaily">▼ ابدأ غوصة اليوم ▼</button>
+   <small id="dayNote"></small>
+   <div class="links"><button class="ghost" id="bFriends">العب مع أصدقائك</button><button class="ghost" id="bArch">الأرشيف</button><button class="ghost" id="bHow">كيف تلعب؟</button></div>
+  </div>
+  <div class="hint-down">انزل لترى كل أنماط اللعب</div>
+ </div>
+ <div class="wrap">
+  <section class="blk" id="modesSec">
+   <h2>اختر غوصتك</h2>
+   <p>كل الأنماط تعتمد على فكرة واحدة: الإجابة الصحيحة التي يقولها الجميع تبقيك قرب السطح، والإجابة التي لا تخطر على بال أحد تأخذك إلى الأعماق.</p>
+   <div class="modes" id="modes"></div>
+  </section>
+  <section class="blk" id="howSec">
+   <h2>كيف تلعب؟</h2>
+   <p>يظهر سؤال مفتوح مثل «اذكر فاكهة»، فتكتب إجابة صحيحة واحدة قبل انتهاء الوقت. لكل إجابة نسبة تقديرية لعدد من يقولونها:</p>
+   <div class="zones" id="tiers"></div>
+  </section>
+  <section class="blk">
+   <h2>طبقات المحيط</h2>
+   <p>كل نقطة تكسبها تُنزلك عشرة أمتار. ستعبر طبقات المحيط الحقيقية وتكتشف كائناتها، حتى قاع أعمق خندق على الأرض.</p>
+   <div class="zones" id="zonesList"></div>
+  </section>
+ </div>
+ <footer>نسب الإجابات في الأنماط الفردية تقديرات لما يُرجَّح أن يقوله معظم الناس، وليست أصوات لاعبين حقيقيين. في اللعب الجماعي تُضاف مكافأة لمن تفرّد بإجابته بين أصدقائه.</footer>
+</section>
+
+<section class="view" id="v-play"><div class="panel">
+ <div class="bar"><span class="mini" id="mini"></span><span id="pLabel"></span><span id="pProg"></span><span>النقاط <b id="pScore">٠</b></span><span>العمق <b id="pDepth">٠</b> م</span></div>
+ <div class="card" id="card"></div>
+</div></section>
+
+<section class="view" id="v-end"><div class="panel"><div class="card endc" id="endBox"></div></div></section>
+
+<section class="view" id="v-friends"><div class="panel">
+ <h2 class="h2p">العب مع أصدقائك</h2>
+ <div class="card" id="frBox"></div>
+</div></section>
+
+<section class="view" id="v-local"><div class="panel">
+ <h2 class="h2p">حفلة على جهاز واحد</h2>
+ <div class="card" id="locBox"></div>
+</div></section>
+
+<section class="view" id="v-coll"><div class="panel" style="max-width:1000px">
+ <h2 class="h2p">كائنك البحري</h2>
+ <p class="muted">اختر من يغوص معك. تُفتح كائنات جديدة كلما زاد مجموع الأمتار التي غصتها: <b id="totM"></b> م حتى الآن.</p>
+ <div class="skins" id="skins"></div>
+ <h2 class="h2p" style="margin-top:40px">موسوعة الأعماق</h2>
+ <p class="muted">كائنات حقيقية تكتشفها حين تبلغ أعماقها في أي غوصة.</p>
+ <div class="coll" id="coll"></div>
+</div></section>
+
+<section class="view" id="v-stats"><div class="panel">
+ <h2 class="h2p">إحصائياتي</h2>
+ <div class="stats" id="statsBox"></div>
+ <div class="card"><h4>آخر الغوصات</h4><div id="histBox"></div></div>
+ <p class="muted" style="font-size:14px">تُحفظ الإحصاءات في هذا المتصفح فقط.</p>
+</div></section>
+
+<section class="view" id="v-arch"><div class="panel">
+ <h2 class="h2p">أرشيف الغوصات اليومية</h2>
+ <p class="muted">العب أي غوصة فاتتك. الغوصات التي لعبتها محاطة بإطار ذهبي.</p>
+ <div class="arch" id="archBox"></div>
+</div></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// بنك الأسئلة — كل إجابة: "الاسم|مرادف|مرادف:النسبة المقدّرة٪"
+// النسب تقديرات لما يُرجَّح أن يقوله الناس، وليست أصوات لاعبين حقيقيين.
+const BANK=[
+{c:"جغرافيا",q:"اذكر دولة عربية",f:"تضم جامعة الدول العربية ٢٢ دولة، وأكبرها مساحةً الجزائر.",a:"السعودية|المملكة العربية السعودية|المملكة:22,مصر:20,المغرب:9,الإمارات|امارات:8,الجزائر:6,الأردن:5,الكويت:5,قطر:4,العراق:4,سوريا|سورية:4,لبنان:3,تونس:3,فلسطين:2,اليمن:2,عمان|سلطنة عمان:2,ليبيا:1,البحرين:1,السودان:1,موريتانيا:0.5,الصومال:0.3,جيبوتي:0.3,جزر القمر|القمر:0.2"},
+{c:"طعام",q:"اذكر فاكهة",f:"الموز يُصنَّف نباتيًا ضمن التوت، أما الفراولة فليست توتًا حقيقيًا.",a:"تفاح|تفاحة:24,موز|موزة:18,برتقال|برتقالة:12,فراولة|فراوله:8,مانجو|مانجا|منجا|مانجة:7,عنب:6,بطيخ|حبحب|جح:5,رمان:3,خوخ|دراق:2,كمثرى|إجاص|انجاص:2,أناناس:2,كيوي:2,تين:2,مشمش:1.5,تمر|بلح:1.5,ليمون:1,جوافة:1,كرز:1,يوسفي|يوسف افندي|مندرين|مندلينا:1,شمام:0.8,توت:0.8,أفوكادو:0.5,برقوق:0.4,بابايا|باباي:0.3,قشطة|كشطة:0.3,نبق|كنار:0.2,ليتشي:0.2,جريب فروت|ليمون هندي:0.2,جوز الهند:0.4,كاكا|كاكي|خرما:0.2,زعرور:0.1,رامبوتان:0.1,فاكهة التنين|دراغون فروت:0.1,فاكهة الآلام|باشن فروت|ماراكويا:0.1,تين شوكي|صبر:0.3,نارنج:0.1,كمكوات:0.05,دوريان:0.05"},
+{c:"البحر",q:"اذكر كائنًا يعيش في البحر",f:"يغطي المحيط نحو ٧١٪ من سطح الأرض، وما زال معظم قاعه غير مستكشف بالتفصيل.",a:"سمك|سمكة:20,حوت:18,قرش|سمك القرش:15,دولفين|دلفين:12,أخطبوط:8,سلطعون|سرطان|كابوريا|قبقب|سرطان البحر:5,نجم البحر:4,قنديل البحر:4,فقمة:3,سلحفاة|سلحفاة بحرية:3,حبار|كاليماري|سبيدج:1.5,روبيان|جمبري|قريدس|ربيان:1.5,محار:1,فرس البحر|حصان البحر:1,مرجان|شعاب مرجانية:0.5,كركند|استاكوزا|جراد البحر:0.5,قنفذ البحر:0.4,عجل البحر:0.3,أنقليس|ثعبان البحر:0.3,أبو سيف|سمك ابو سيف:0.2,الفظ:0.2,إسفنج:0.2,راي|سمك الراي|لخمة:0.2,سمكة المهرج|نيمو:0.4,سمكة منتفخة|سمكة البالون|فوغو:0.2,بطريق:0.3,خيار البحر:0.1,شقائق النعمان البحرية:0.1,كريل:0.1,أطوم|بقرة البحر:0.1,ناروال|كركدن البحر:0.05,أبو الشص|سمكة الصياد:0.05,سمكة القمر:0.05"},
+{c:"جغرافيا",q:"اذكر عاصمة أوروبية",f:"الفاتيكان أصغر دولة في العالم، وتقع بكاملها داخل مدينة روما.",a:"باريس:28,لندن:22,روما:9,مدريد:8,برلين:8,أثينا:3,فيينا:3,موسكو:3,أمستردام:3,لشبونة:2,بروكسل:2,ستوكهولم:1,أوسلو:1,كوبنهاغن|كوبنهاجن:1,بودابست:1,براغ:1,وارسو:1,دبلن:0.8,برن:0.5,هلسنكي:0.5,كييف|كيف:0.5,بوخارست:0.4,صوفيا:0.4,بلغراد:0.3,زغرب:0.2,ريكيافيك:0.2,نيقوسيا:0.1,مينسك:0.1,تالين:0.1,ريغا|ريجا:0.1,فيلنيوس:0.1,فاليتا:0.1,ليوبليانا:0.1,براتيسلافا:0.1,سراييفو:0.1,تيرانا:0.1,لوكسمبورغ:0.1,موناكو:0.1,الفاتيكان|مدينة الفاتيكان:0.1,سكوبيه|اسكوبي:0.05,بودغوريتسا:0.05,كيشيناو:0.05,فادوز:0.05,سان مارينو:0.05,أندورا لا فيلا|اندورا:0.05,بريشتينا:0.03"},
+{c:"الفضاء",q:"اذكر كوكبًا في المجموعة الشمسية",f:"اليوم على كوكب الزهرة أطول من سنته، فهو يدور حول نفسه ببطء شديد.",a:"المريخ:25,الأرض:22,زحل:14,المشتري:12,الزهرة:8,عطارد:6,نبتون:6,أورانوس:5"},
+{c:"منوعات",q:"اذكر لونًا",f:"تستطيع عين الإنسان تمييز ما يقارب مليون درجة لونية.",a:"أحمر:25,أزرق:20,أخضر:12,أسود:8,أصفر:7,أبيض:6,بنفسجي|موف:4,وردي|زهري|بمبي:4,برتقالي:4,رمادي|رصاصي:2,بني:2,ذهبي:1.5,فضي:1,كحلي:1,تركوازي|فيروزي:0.8,سماوي:0.6,بيج:0.5,عنابي|نبيتي:0.4,ليلكي:0.3,زيتي:0.3,فوشي|فوشيا:0.3,أرجواني:0.3,نيلي:0.2,قرمزي:0.2,خمري:0.2,كريمي:0.2,عاجي:0.1,زمردي:0.1,مشمشي:0.1,قرنفلي:0.1,برونزي:0.1,نحاسي:0.1,كاكي:0.1,لازوردي:0.05,أرجواني فاتح|لافندر:0.05"},
+{c:"حيوانات",q:"اذكر حيوانًا تجده في المزرعة",f:"للبقرة معدة من أربع حجرات تساعدها على هضم العشب.",a:"بقرة|بقر:20,خروف|غنم|نعجة:15,دجاجة|دجاج:15,حصان:12,ماعز|معزة|عنزة:8,حمار:8,جمل|ناقة:4,بطة|بط:4,ديك:3,أرنب:3,ديك رومي|حبش:2,إوزة|وز:1.5,جاموس:1.5,كلب:1.5,قطة|قط:1,حمام|حمامة:0.5,خنزير:0.5,بغل:0.4,عجل:0.4,كتكوت|صوص:0.4,نحل|نحلة:0.3,سمان|سماني:0.2,نعامة:0.2,فأر:0.2,لاما:0.1,ألبكة|الباكا:0.05,طاووس:0.1"},
+{c:"رياضة",q:"اذكر رياضة",f:"كرة القدم أكثر الرياضات شعبية في العالم، ويتابعها مليارات الناس.",a:"كرة القدم|كرة قدم|كورة|فوتبول:35,كرة السلة|سلة:12,سباحة:9,تنس:7,كرة الطائرة|طائرة|فولي:5,ملاكمة:4,كاراتيه:3,جري|ركض:3,كرة اليد:3,فروسية|ركوب الخيل:2,جودو:1.5,تايكوندو:1.5,مصارعة:1.5,غولف|جولف:1,تنس الطاولة|بينغ بونغ|بنج بونج:1,سكواش:1,بيسبول:0.8,جمباز:0.8,رماية:0.6,شطرنج:0.6,رفع الأثقال:0.6,ركوب الدراجات|دراجات:0.6,هوكي:0.5,تزلج:0.4,كريكيت:0.4,بادل:0.3,بولينج|بولينغ:0.3,بلياردو:0.3,رجبي|ركبي:0.3,مبارزة|سلاح:0.3,غوص:0.3,تسلق:0.2,تجديف:0.2,كرة الماء:0.1,ركوب الأمواج|ركمجة:0.1,صيد بالصقور|صقارة:0.1,سباق الهجن|هجن:0.1,بولو:0.05,كابادي:0.05,كيرلنغ:0.05"},
+{c:"طعام",q:"اذكر نوعًا من الخضار",f:"الطماطم ثمرة من الناحية النباتية، لكنها تُطبخ وتُباع كخضار.",a:"طماطم|بندورة|طماطة:20,خيار:15,بطاطس|بطاطا:14,جزر:10,بصل:7,خس:5,باذنجان|بتنجان:5,فلفل|فلفل رومي|فليفلة:4,كوسة|كوسا:3,بازلاء|بسلة|بازيلا:2,ملفوف|كرنب:2,سبانخ:2,بامية:2,قرنبيط|زهرة:1.5,ثوم:1,فاصوليا|فاصولياء:1,بروكلي:1,شمندر|بنجر:1,ملوخية:1,ذرة:0.6,لفت:0.5,فجل:0.5,كرفس:0.4,قرع|يقطين:0.4,بقدونس:0.4,جرجير:0.3,خرشوف|أرضي شوكي:0.3,بطاطا حلوة:0.3,فطر|مشروم|عيش الغراب:0.2,ملوخية ورق:0.05,هليون:0.1,كراث:0.1,زنجبيل:0.1,قلقاس:0.2,بقلة|رجلة|فرفحينة:0.1,شبت:0.1,كزبرة:0.2"},
+{c:"جغرافيا",q:"اذكر عاصمة عربية",f:"دمشق من أقدم المدن المأهولة باستمرار في العالم.",a:"القاهرة:20,الرياض:18,بغداد:8,دمشق:8,أبوظبي|ابو ظبي:6,بيروت:6,عمان:5,الرباط:4,الدوحة:4,تونس:3,الجزائر:3,الكويت:3,مسقط:2,المنامة:2,صنعاء:2,القدس:2,الخرطوم:1.5,طرابلس:1,نواكشوط:0.5,مقديشو:0.4,جيبوتي:0.2,موروني:0.1"},
+{c:"جسم الإنسان",q:"اذكر عضوًا أو جزءًا من جسم الإنسان",f:"يحتوي هيكل الإنسان البالغ على ٢٠٦ عظمات.",a:"يد:18,رأس:15,عين:12,قلب:10,رجل|قدم:8,أنف:6,فم:4,أذن:4,إصبع|اصبع:2,شعر:2,بطن:2,دماغ|مخ:2,كبد:1.5,رئة:1.5,معدة:1.5,لسان:1,ظهر:1,كتف:1,ركبة:1,كلية|كلى:1,سن|أسنان|ضرس:1,رقبة|عنق:1,ذراع:0.8,جلد:0.6,صدر:0.5,عظم|عظام:0.5,ظفر|أظافر:0.4,كوع|مرفق:0.4,أمعاء:0.4,خد:0.4,جبهة|جبين:0.4,شفة|شفايف:0.4,حاجب:0.3,رمش|جفن:0.3,طحال:0.3,ذقن:0.3,بنكرياس:0.2,حنجرة:0.2,سرة:0.2,كاحل:0.2,معصم:0.2,عمود فقري:0.2,زائدة دودية|الزائدة:0.1,مريء:0.1,لثة:0.1,غدة درقية:0.1,مثانة:0.1,مرارة:0.1,حجاب حاجز:0.05,قرنية:0.05,شبكية:0.05,ركاب|عظمة الركاب:0.02"},
+{c:"مهن",q:"اذكر مهنة",f:"الطب من أقدم المهن المدوَّنة؛ فقد وُجدت وصفات علاجية على برديات مصرية قديمة.",a:"طبيب|دكتور:28,مهندس:16,معلم|مدرس|أستاذ:14,شرطي:5,طيار:4,محامي|محام:4,ممرض|ممرضة:3,نجار:3,طباخ|شيف:3,سائق:2,خباز:2,مزارع|فلاح:2,حداد:1.5,جندي|عسكري:1.5,صيدلي:1.5,محاسب:1.5,إطفائي|رجل إطفاء:1,حلاق:1,كهربائي:1,سباك:0.8,صحفي:0.8,مبرمج:0.8,تاجر|بائع:0.8,رسام|فنان:0.6,خياط:0.6,صياد:0.6,ميكانيكي:0.5,قاضي|قاض:0.4,ممثل:0.4,مصور:0.4,جزار|لحام:0.4,مهندس معماري|معماري:0.3,رائد فضاء:0.3,ساعي البريد:0.3,دهان:0.3,مترجم:0.3,حارس:0.3,مضيف طيران|مضيفة:0.3,بيطري|طبيب بيطري:0.2,نحات:0.1,صائغ|جواهرجي:0.1,عالم آثار:0.1,غواص:0.1,بحار|نوخذة:0.1,أمين مكتبة:0.05,ساعاتي:0.05,خطاط:0.05"},
+{c:"جغرافيا",q:"اذكر دولة يبدأ اسمها بحرف الباء",f:"البرازيل أكبر دولة في أمريكا الجنوبية مساحةً وسكانًا.",a:"البرازيل:22,بريطانيا:15,البحرين:12,بلجيكا:8,باكستان:8,البرتغال:8,بنغلاديش:4,بلغاريا:3,بولندا:3,بيرو:2,بنما:1,بوليفيا:1,بيلاروسيا:1,البوسنة والهرسك|البوسنة:1,بوتان:0.3,بنين:0.3,بوتسوانا:0.3,بوركينا فاسو:0.3,بروناي:0.3,باراغواي|باراجواي:0.3,بوروندي:0.2,بليز:0.1,باربادوس:0.1,البهاما|جزر البهاما:0.1,بابوا غينيا الجديدة:0.1,بالاو:0.05"},
+{c:"حيوانات",q:"اذكر حيوانًا يعيش في الصحراء",f:"يستطيع الجمل أن يشرب أكثر من ١٠٠ لتر من الماء في دقائق معدودة.",a:"جمل|ناقة|بعير:40,ثعبان|أفعى|حية:10,عقرب:10,ضب:6,ثعلب|فنك|ثعلب الصحراء:6,غزال|ظبي:4,سحلية|ورل:4,ذئب:2,صقر:1.5,نسر:1,حرباء:1,يربوع|جربوع:1,ضبع:1,المها|المها العربي|وضيحي:1,نعامة:1,عنكبوت:0.5,جرذ|فأر:0.4,خنفساء|جعل:0.4,جراد:0.4,قنفذ:0.4,قط الرمال|قط رملي:0.3,حبارى|حباري:0.3,بومة:0.2,وعل:0.2,كوبرا:0.2,نمر عربي:0.2,وشق|عناق الأرض:0.1,قطا:0.1,سمكة الرمل|سقنقور:0.1,أفعى مقرنة:0.1,خفاش:0.1"},
+{c:"البيت",q:"اذكر شيئًا تجده في المطبخ",f:"انتشرت الثلاجات الكهربائية في البيوت خلال القرن العشرين، وقبلها كان الناس يحفظون الطعام بالثلج والملح.",a:"ثلاجة|براد:18,سكين:12,ملعقة:10,فرن|بوتجاز|موقد|غاز:10,صحن|طبق:8,قدر|طنجرة|حلة:6,كوب|كاسة|كأس:5,شوكة:4,مقلاة:4,ميكروويف:3,حوض|مغسلة:2,غلاية|كاتل|إبريق:2,خلاط:2,ملح:1.5,سكر:1,غسالة صحون|جلاية:0.8,صابون:0.5,فوطة|منشفة:0.5,مغرفة|كبشة:0.5,صينية:0.5,لوح تقطيع:0.4,مبشرة:0.4,مصفاة:0.4,محمصة|توستر:0.4,زيت:0.4,بهارات:0.3,فتاحة|فتاحة علب:0.3,قلاية هوائية|اير فراير:0.3,ميزان:0.2,هاون|مدقة:0.2,شوبك|نشابة|مرقاق:0.2,ملقط:0.2,ترمس:0.2,دلة:0.2,قمع:0.1,طنجرة ضغط:0.2,كاتشب:0.1"},
+{c:"رياضة",q:"اذكر لاعب كرة قدم مشهورًا",f:"كأس العالم ٢٠٢٢ في قطر كانت أول بطولة كأس عالم تُقام في الوطن العربي.",a:"كريستيانو رونالدو|رونالدو|كريستيانو:30,ميسي|ليونيل ميسي:28,محمد صلاح|صلاح:15,نيمار:6,مبابي|كيليان مبابي:5,بنزيما:2,رياض محرز|محرز:2,زيدان|زين الدين زيدان:2,حكيمي|أشرف حكيمي:1.5,هالاند:1.5,مارادونا:1,بيليه:1,رونالدينيو:1,لامين يامال|يامال:0.6,بيكهام:0.5,سالم الدوسري|الدوسري:0.5,أبو تريكة|محمد أبو تريكة:0.5,ياسين بونو|بونو:0.5,فينيسيوس:0.4,مودريتش:0.3,ليفاندوفسكي:0.3,كاكا:0.3,دي بروين|ديبروين:0.3,بيلينغهام|بيلنجهام:0.3,سعيد العويران|العويران:0.2,ماجد عبدالله:0.2,إنييستا|انيستا:0.2,تشافي:0.2,تيري هنري|هنري:0.2,حسام حسن:0.1,رابح ماجر|ماجر:0.1,يونس محمود:0.1,بيرلو:0.1,كرويف|يوهان كرويف:0.1"},
+{c:"حيوانات",q:"اذكر حشرة",f:"تزور النحلة عشرات الأزهار في رحلة جمع واحدة.",a:"نحلة|نحل:18,ذبابة|ذباب:15,نملة|نمل:14,بعوضة|ناموس|بعوض|ناموسة:12,فراشة:10,صرصور:7,جرادة|جراد:4,خنفساء:3,دعسوقة|الدعسوقة:2,قملة|قمل:1,برغوث:1,دبور|زنبور:1,يعسوب:1,صرصار الليل|جدجد:0.6,سرعوف|فرس النبي:0.5,بق|بقة:0.4,يراعة|حباحب|سراج الليل:0.3,عثة:0.3,نمل أبيض|أرضة|ترمايت:0.3,يرقة|دودة القز:0.2,حشرة العصا|عصوية:0.1,زيز|سيكادا:0.1,ذبابة مايو|ذبابة النهار:0.05,حشرة الورقة:0.05"},
+{c:"منوعات",q:"اذكر شيئًا لونه أصفر",f:"يُرى الأصفر من مسافة أبعد من كثير من الألوان، ولذلك تُطلى به سيارات أجرة وحافلات مدارس في بلدان عديدة.",a:"الشمس:25,موز:22,ليمون:10,ذهب:5,ذرة:3,صفار البيض|صفار:3,عباد الشمس:2,تاكسي|سيارة أجرة:2,جبن|جبنة:1,بطة|بط مطاط:1,كناري:1,أناناس:1,رمل:1,زبدة:0.5,نحلة:0.5,عسل:0.5,قمح|سنابل:0.5,مانجو:0.5,سبونج بوب|اسبونج بوب:0.6,حافلة المدرسة|باص المدرسة:0.4,كركم:0.4,بيكاتشو:0.3,خردل|مسطردة:0.3,زعفران:0.2,قلم تحديد|هايلايتر:0.2,كبريت:0.1,ليمون حلو:0.05"},
+{c:"فنون",q:"اذكر آلة موسيقية",f:"يُلقَّب العود بسلطان الآلات الشرقية، وزنده أملس بلا فواصل.",a:"عود:22,بيانو:18,جيتار|غيتار:15,كمان|كمنجة:10,طبلة|دربكة:8,ناي:5,قانون:4,طبل|درامز:3,دف|رق:2,ساكسفون:1.5,فلوت:1.5,ربابة:1,أورغ|أورغن:1,ترومبيت|بوق:1,أكورديون:0.5,مزمار:0.5,بزق|بزوق:0.5,تشيلو:0.4,هارب|قيثارة:0.4,كلارينيت:0.2,زيلوفون:0.2,هارمونيكا:0.2,مثلث:0.2,سنطور:0.1,مندولين:0.1,ترومبون:0.1,بانجو:0.1,كونترباص:0.1,طبل هاند بان|هاندبان:0.05,سيتار:0.05,أوبوا:0.05,توبا:0.05"},
+{c:"مصر",q:"اذكر مدينة مصرية",f:"أسس الإسكندر الأكبر مدينة الإسكندرية نحو عام ٣٣١ قبل الميلاد.",a:"القاهرة:25,الإسكندرية|اسكندرية:20,الجيزة:7,أسوان:6,الأقصر:6,بورسعيد|بور سعيد:4,شرم الشيخ:4,المنصورة:4,الغردقة:3,طنطا:3,الإسماعيلية:2,السويس:2,أسيوط:2,الزقازيق:1.5,دمياط:1.5,سوهاج:1,المنيا:1,الفيوم:1,بني سويف:0.8,قنا:0.6,دمنهور:0.6,مرسى مطروح|مطروح:0.6,كفر الشيخ:0.5,العريش:0.5,المحلة|المحلة الكبرى:0.5,شبين الكوم:0.4,بنها:0.4,سيوة:0.4,دهب:0.3,العلمين:0.3,رشيد:0.3,طابا:0.2,ملوي:0.1,إدفو:0.1,كوم أمبو:0.1,الطور:0.1,نويبع:0.1,الخارجة:0.1,سفاجا:0.1,القصير:0.05,أبو سمبل:0.1,مرسى علم:0.1"},
+{c:"السعودية",q:"اذكر مدينة سعودية",f:"الرياض عاصمة المملكة العربية السعودية وأكبر مدنها سكانًا.",a:"الرياض:25,جدة:22,مكة|مكة المكرمة:15,المدينة|المدينة المنورة:10,الدمام:7,الطائف:3,أبها:3,تبوك:2,الخبر:2,بريدة:1.5,حائل:1,جازان|جيزان:1,الأحساء|الهفوف:1,نجران:0.8,القطيف:0.5,ينبع:0.5,الجبيل:0.5,خميس مشيط:0.5,العلا:0.5,الباحة:0.4,عرعر:0.3,عنيزة:0.3,الظهران:0.3,سكاكا:0.2,نيوم:0.2,الخرج:0.2,حفر الباطن:0.2,الدرعية:0.2,القنفذة:0.1,رابغ:0.1,شقراء:0.05,الوجه:0.05,أملج:0.05,طريف:0.05"},
+{c:"حيوانات",q:"اذكر طائرًا",f:"النعامة أكبر الطيور الحية، ولا تستطيع الطيران لكنها عدّاءة سريعة.",a:"نسر:15,صقر:15,حمامة|حمام:12,عصفور:10,ببغاء|بغبغان:6,بومة|بوم:6,غراب:5,نعامة:3,بطريق:3,طاووس:3,بطة:2,هدهد:2,دجاجة:1.5,بلبل:1.5,كناري:1.5,نورس:1,فلامنغو|فلامنجو|بشروش:1,بجعة:1,ديك:1,لقلق:0.6,يمامة:0.6,كروان:0.5,سنونو|خطاف:0.5,عقاب:0.5,نقار الخشب:0.5,إوزة:0.5,مالك الحزين:0.3,طائر الطنان|الطنان:0.3,حسون:0.3,عندليب:0.3,سمان|سماني:0.3,حبارى:0.2,شحرور:0.2,كيوي:0.1,رخمة:0.1,أبو منجل:0.1,قطا:0.1,زرزور:0.1,رفراف:0.1,كوندور:0.1,طوقان|طائر الطوقان:0.1,إيمو:0.05,القطرس:0.05"},
+{c:"طعام",q:"اذكر طبقًا عربيًا",f:"تختلف أسماء الأطباق من بلد لآخر؛ فالطعمية في مصر هي الفلافل في الشام.",a:"كبسة:18,منسف:8,مقلوبة:8,كشري:8,فلافل|طعمية:7,شاورما|شاورمة:7,ملوخية:6,حمص:6,كسكس|كسكسي|كسكسو:5,محشي|دولمة|ورق عنب|يبرق:4,مندي:4,تبولة:3,فول|فول مدمس:3,كبة:3,فتوش:2,مسخن:2,طاجين:2,فتة:1.5,حريرة:1.5,مجبوس|مكبوس:1,هريس:1,بابا غنوج|متبل:1,برياني:1,كنافة:1,سليق:0.5,جريش:0.5,مطبق:0.5,مسقعة:0.5,أم علي:0.5,سمبوسة:0.6,شكشوكة:0.6,بسبوسة:0.6,صيادية:0.4,ثريد:0.4,عصيدة:0.4,بسطيلة:0.4,لقيمات|لقمة القاضي:0.4,قوزي:0.3,مرقوق:0.2,حواوشي:0.3,مفطح:0.2,شيش طاووق|طاووق:0.4,مشاوي|كباب:0.5,رز بخاري|بخاري:0.3,مطازيز:0.05,سمك صيادية:0.05"},
+{c:"سيارات",q:"اذكر علامة تجارية للسيارات",f:"صنع كارل بنز عام ١٨٨٥ واحدة من أولى السيارات العملية بمحرك احتراق داخلي.",a:"تويوتا:22,مرسيدس:16,بي إم دبليو|بي ام دبليو|بمو:10,هيونداي|هونداي:6,نيسان:5,كيا:4,فيراري:4,هوندا:3,شيفروليه|شفروليه|شيفرولية:3,لكزس:2,أودي:2,فورد:2,لامبورغيني|لامبورجيني:2,تسلا:2,بورشه:1.5,جيب:1,فولكس فاجن|فولكسفاجن|فولكس واجن:1,بيجو:1,رينو:0.8,ميتسوبيشي:0.8,رولز رويس:0.6,فيات:0.6,مازدا:0.6,سوزوكي:0.6,جي إم سي|جمس:0.6,لاند روفر|رنج روفر:0.6,بنتلي:0.4,سكودا:0.4,دودج:0.4,كاديلاك:0.4,جاكوار:0.4,بوغاتي|بوجاتي:0.4,فولفو:0.4,ماسيراتي:0.3,شيري:0.3,جيلي:0.3,إم جي|ام جي:0.3,إنفينيتي:0.3,أستون مارتن:0.2,ماكلارين:0.2,سيات:0.2,سوبارو:0.2,لادا:0.2,بي واي دي:0.2,لينكولن:0.1,هافال:0.1,دايو:0.1,أوبل:0.2,سيتروين:0.1,لوتس:0.05,كوينيغسيغ:0.02"},
+{c:"الفضاء",q:"اذكر شيئًا تراه في السماء",f:"يحتاج ضوء الشمس نحو ٨ دقائق ليصل إلى الأرض.",a:"الشمس:25,القمر:22,نجوم|نجمة|نجم:15,سحاب|غيوم|سحابة|غيمة:12,طائرة:6,طيور|طائر|عصفور:4,قوس قزح:3,كواكب|كوكب:1.5,نيزك|شهب|شهاب:1,برق:1,مطر:1,صاروخ:0.6,قمر صناعي:0.5,هليكوبتر|مروحية:0.4,طائرة ورقية:0.4,منطاد:0.3,مذنب:0.3,مجرة:0.3,درب التبانة:0.3,ثلج:0.3,رعد:0.3,بالون:0.3,شفق|الشفق القطبي:0.2,درون|طائرة مسيرة:0.2,هلال:0.3,كسوف|خسوف:0.1,محطة الفضاء الدولية:0.1,ثقب أسود:0.1,سديم:0.05,الثريا:0.05,سهيل|نجم سهيل:0.05"},
+{c:"ثقافة",q:"اذكر اسم نبي",f:"ذُكر في القرآن الكريم ٢٥ نبيًا ورسولًا بأسمائهم.",a:"محمد:30,موسى:12,عيسى:10,إبراهيم:9,نوح:7,يوسف:7,آدم:6,سليمان:3,يونس:3,داود:2,إسماعيل:2,أيوب:2,يعقوب:1.5,هود:1,صالح:1,زكريا:1,يحيى:1,إسحاق:0.8,هارون:0.8,إدريس:0.6,لوط:0.6,شعيب:0.5,إلياس:0.4,اليسع:0.2,ذو الكفل:0.2"},
+{c:"جغرافيا",q:"اذكر دولة أفريقية غير عربية",f:"نيجيريا أكثر الدول الأفريقية سكانًا.",a:"نيجيريا:15,جنوب أفريقيا|جنوب افريقيا:15,إثيوبيا|الحبشة:10,كينيا:8,السنغال:7,غانا:6,الكاميرون:5,ساحل العاج|كوت ديفوار:4,الكونغو:3,تنزانيا:3,أوغندا:2,مالي:2,زيمبابوي:2,رواندا:1.5,أنغولا:1,مدغشقر:1,النيجر:1,تشاد:1,زامبيا:1,موزمبيق:0.8,غينيا:0.6,جنوب السودان:0.6,بوركينا فاسو:0.5,ناميبيا:0.5,إريتريا:0.4,بوتسوانا:0.3,بنين:0.3,توغو:0.3,ليبيريا:0.3,سيراليون:0.3,الغابون:0.3,ملاوي:0.2,غامبيا:0.2,بوروندي:0.2,سيشل:0.2,موريشيوس:0.2,ليسوتو:0.1,إسواتيني|سوازيلاند:0.1,الرأس الأخضر:0.1,غينيا الاستوائية:0.1,غينيا بيساو:0.1,أفريقيا الوسطى|جمهورية أفريقيا الوسطى:0.1,ساو تومي:0.05"},
+{c:"منوعات",q:"اذكر شيئًا تأخذه معك إلى الشاطئ",f:"يُنصح بإعادة وضع واقي الشمس كل ساعتين تقريبًا، وبعد السباحة.",a:"منشفة|فوطة|بشكير:15,نظارة شمسية|نظارة:12,واقي الشمس|كريم شمس|صن بلوك:12,مظلة|شمسية:12,ماء|مياه:8,مايوه|ملابس سباحة:6,كرة:4,كرسي:3,قبعة|برنيطة:3,طعام|أكل:2,عوامة|طوق نجاة:2,هاتف|جوال|موبايل:2,دلو|سطل|جردل:1.5,ثلاجة محمولة|كولر:1,حصيرة|بساط:1,شبشب|صندل|نعال:1,كتاب:0.8,سماعة|سماعات:0.6,بطيخ:0.6,كاميرا:0.5,نظارة غطس|قناع غطس|سنوركل:0.5,مضرب|راكيت:0.4,خيمة:0.4,شاحن:0.3,لوح ركمجة|لوح تزلج:0.3,مجرفة:0.3,شيشة|أرجيلة:0.3,طائرة ورقية:0.2,زعانف:0.2,سنارة|صنارة:0.2,كيس نفايات:0.05"},
+{c:"حيوانات",q:"اذكر حيوانًا يبدأ اسمه بحرف الألف",f:"للأخطبوط ثلاثة قلوب ودم أزرق اللون.",a:"أسد:30,أرنب:20,أفعى:8,أخطبوط:5,إوزة|إوز|وز:3,إبل:2,أيل:2,أناكوندا:1,إغوانا:1,أم أربعة وأربعين:0.5,آكل النمل:0.6,أبو بريص|بريص:1,ألبكة:0.5,أبو منجل:0.3,أرماديلو|مدرع:0.3,أوركا:0.3,أصلة:0.2,إمبالا:0.2,أطوم:0.2,إيمو:0.2,أخطبوط دمبو:0.05,أوكابي:0.1,أبوسوم:0.1,أنقليس:0.2,أتان:0.1,أكسولوتل:0.05,أبو قرن|كركدن:0.2"},
+{c:"منوعات",q:"اذكر شيئًا مستديرًا",f:"الأرض ليست كرة تامة؛ فهي منبعجة قليلًا عند خط الاستواء.",a:"كرة:30,عجلة|إطار|كفر:8,الشمس:6,القمر:6,ساعة:6,صحن|طبق:4,دائرة:4,الأرض|كرة أرضية:4,خاتم:3,برتقالة|برتقال:3,عملة|قرش|عملة معدنية:3,بيتزا:3,زر:1.5,كعكة|كيك:1.5,بالون:1.5,عين|بؤبؤ:1,دونات:1,مقود|دركسيون:1,بطيخة:1,إسطوانة|سي دي:1,خبز|رغيف:0.6,تفاحة:0.6,فقاعة:0.6,قرص:0.5,حلقة:0.5,طاولة:0.5,لؤلؤة:0.4,بلي|كلة|بلية:0.4,طوق|هولا هوب:0.3,دف:0.3,طبلة:0.3,بوصلة:0.2,عدسة:0.2,إطار نجاة|عوامة:0.2,فتحة المجاري|غطاء البالوعة:0.1"},
+{c:"ثقافة",q:"اذكر لغة",f:"العربية إحدى اللغات الرسمية الست في الأمم المتحدة، ويُحتفى بها في ١٨ ديسمبر من كل عام.",a:"الإنجليزية|انجليزي:25,العربية|عربي:20,الفرنسية|فرنسي:12,الإسبانية|اسباني:6,الألمانية|الماني:6,الصينية|صيني:5,اليابانية|ياباني:4,التركية|تركي:4,الروسية|روسي:3,الإيطالية|ايطالي:2,الكورية|كوري:2,الهندية|هندي:2,الفارسية|فارسي:1.5,البرتغالية:1.5,الأوردو:1,الأمازيغية|تمازيغت:0.6,الكردية:0.5,العبرية:0.5,اليونانية:0.5,اللاتينية:0.5,السواحلية:0.4,الهولندية:0.4,الإندونيسية|الملايو:0.3,السويدية:0.2,البنغالية:0.2,السريانية:0.2,الآرامية:0.2,القبطية:0.2,الصومالية:0.2,البولندية:0.1,الفيتنامية:0.1,التايلاندية:0.1,الأرمنية:0.1,الأمهرية:0.1,البشتو:0.1,الهوسا:0.05,الإسبرانتو:0.05,السنسكريتية:0.05,الآيسلندية:0.03,الويلزية:0.03"},
+{c:"البيت",q:"اذكر شيئًا تجده في المدرسة",f:"جامعة القرويين في فاس، التي أسستها فاطمة الفهرية عام ٨٥٩م، من أقدم المؤسسات التعليمية القائمة في العالم.",a:"كتاب:15,قلم:15,سبورة|لوح:10,معلم|مدرس|أستاذ:8,طاولة|درج|مقعد:7,حقيبة|شنطة:5,طلاب|طالب|تلميذ:5,دفتر|كراسة|كشكول:5,ممحاة|مساحة|استيكة|محاية:3,مسطرة:3,جرس:3,فصل|صف:2,طباشير:2,مدير:2,ساحة|فناء|ملعب:2,كرسي:1.5,مكتبة:1.5,مقلمة:1,مختبر|معمل:1,علم:1,مقصف|كانتين:1,براية|مبراة:1,حافلة|باص:0.6,امتحان|اختبار:0.6,حارس|بواب:0.5,خريطة:0.4,حاسوب|كمبيوتر:0.4,فرجار:0.3,آلة حاسبة:0.3,ساعة:0.3,شهادة:0.3,كرة:0.3,مسرح:0.2,خزانة|لوكر:0.2,مجهر|ميكروسكوب:0.2,جدول الحصص:0.2,مرسم:0.1,عيادة المدرسة:0.1"},
+{c:"منوعات",q:"اذكر علامة تجارية عالمية",f:"اسم «نايكي» مأخوذ من اسم إلهة النصر في الأساطير الإغريقية.",a:"أبل|ابل|آيفون:18,سامسونج|سامسونغ:12,جوجل|غوغل:10,نايكي|نايك:8,أديداس:5,كوكاكولا|كوكا كولا:5,مايكروسوفت:4,ماكدونالدز:4,أمازون:3,بيبسي:3,تويوتا:2,مرسيدس:2,سوني:1.5,هواوي:1.5,فيسبوك|ميتا:1.5,شانيل:1,لويس فيتون:1,ستاربكس:1,رولكس:1,ديزني:1,شاومي:1,تسلا:1,زارا:0.7,غوتشي|جوتشي:0.6,كنتاكي|كي اف سي:0.6,نتفليكس:0.6,إل جي|ال جي:0.6,نستله:0.5,إيكيا:0.5,بوما:0.5,نوكيا:0.4,بلاي ستيشن|بلايستيشن:0.4,إنتل:0.3,ليغو:0.3,نينتندو:0.3,ريد بول:0.3,فيليبس:0.3,لينوفو:0.2,ديل:0.2,هيرميس:0.2,برادا:0.2,كانون:0.2,باناسونيك:0.2,لوريال:0.2,سبوتيفاي:0.1"},
+{c:"علوم",q:"اذكر عنصرًا كيميائيًا",f:"الهيدروجين أكثر العناصر وفرةً في الكون.",a:"أكسجين:25,هيدروجين:20,كربون:10,حديد:8,ذهب:6,نيتروجين:5,صوديوم:3,هيليوم:3,نحاس:3,كالسيوم:2,فضة:2,كلور:1.5,زئبق:1.5,ألمنيوم|ألومنيوم:1.5,يورانيوم:1,رصاص:1,بوتاسيوم:1,مغنيسيوم:1,زنك|خارصين:0.8,كبريت:0.8,فوسفور:0.6,ليثيوم:0.6,نيون:0.5,بلاتين:0.4,سيليكون:0.4,يود:0.4,فلور:0.3,قصدير:0.3,تيتانيوم:0.3,نيكل:0.2,كوبالت:0.2,منغنيز:0.2,كروم:0.2,أرغون:0.2,بلوتونيوم:0.2,راديوم:0.1,تنغستن:0.1,بورون:0.1,باريوم:0.05,كريبتون:0.05,رادون:0.05,زينون:0.05,سيزيوم:0.05,بريليوم:0.03,أوزميوم:0.02,غاليوم:0.02,هافنيوم:0.01"},
+{c:"الفضاء",q:"اذكر شيئًا يطير",f:"حاول عباس بن فرناس الطيران في الأندلس في القرن التاسع الميلادي.",a:"طائرة:30,عصفور|طائر|طير:20,فراشة:6,نحلة:5,ذبابة:4,صاروخ:4,هليكوبتر|مروحية:4,بالون|منطاد:3,طائرة ورقية:3,خفاش:2,نسر:2,حمامة:2,صقر:1,درون|طائرة مسيرة:1,بعوضة:1,سوبرمان:0.6,بساط الريح|السجادة الطائرة:0.5,تنين:0.3,ورقة|أوراق الشجر:0.3,ريشة:0.3,مظلة|باراشوت:0.3,يعسوب:0.3,جراد:0.3,فقاعة:0.2,السمك الطائر:0.2,صحن طائر:0.2,طائرة شراعية:0.2,غبار:0.1,السنجاب الطائر:0.1,مكنسة ساحرة:0.1,بذور الهندباء:0.05"},
+{c:"فنون",q:"اذكر شخصية كرتونية",f:"«كابتن ماجد» هو الاسم العربي لمسلسل الأنمي الياباني «كابتن تسوباسا».",a:"توم وجيري|توم|جيري:20,سبونج بوب|اسبونج بوب:10,ميكي ماوس|ميكي:10,كابتن ماجد:6,المحقق كونان|كونان:6,بيكاتشو|بوكيمون:3,ناروتو:3,عدنان|عدنان ولينا:3,شريك:2,سالي:2,هايدي:2,دورا:2,بن تن|بن 10:2,غرندايزر|جرندايزر:2,السنافر|سنفور:2,ريمي:1.5,سيمبا:1.5,باباي:1.5,دونالد داك|بطوط:1.5,لوفي|ون بيس:1.5,غوكو|دراغون بول:1.5,ساندي بل:1,سندريلا:1,إلسا|السا:1,باغز باني|بقز:1,ماشا:1,سبايدرمان:1,دورايمون|نوبيتا:0.8,بكار:0.6,النمر الوردي|بينك بانثر:0.6,نيمو:0.6,سوبرمان:0.5,سكوبي دو:0.5,بوجي وطمطم:0.5,غمبول:0.5,هومر|سمبسون:0.5,ماروكو:0.3,وودي:0.3,فلونة:0.3,الكابتن رابح:0.2,بابار:0.1"},
+{c:"جغرافيا",q:"اذكر مدينة أمريكية",f:"نيويورك أكبر مدن الولايات المتحدة من حيث عدد السكان.",a:"نيويورك:30,لوس أنجلوس:15,واشنطن:10,شيكاغو:6,لاس فيغاس|لاس فيجاس:6,ميامي:5,سان فرانسيسكو:4,هيوستن:3,بوسطن:3,دالاس:2,سياتل:2,أتلانتا:1,فيلادلفيا:1,أورلاندو:1,ديترويت:1,دنفر:0.6,سان دييغو:0.6,فينيكس:0.5,نيو أورلينز:0.5,أوستن:0.4,هونولولو:0.3,ناشفيل:0.3,بورتلاند:0.2,ممفيس:0.2,كليفلاند:0.2,ديربورن:0.2,بالتيمور:0.2,بيتسبرغ:0.2,سان أنطونيو:0.2,مينيابوليس:0.1,كانساس سيتي:0.1,شارلوت:0.1,ساكرامنتو:0.1,سولت ليك سيتي:0.1,أنكوريج:0.1,بافالو:0.1,ألباكركي:0.05"},
+{c:"البيت",q:"اذكر شيئًا مصنوعًا من الخشب",f:"الخيزران (البامبو) من أسرع النباتات نموًا، وهو من فصيلة الأعشاب لا الأشجار.",a:"طاولة:20,كرسي:18,باب:15,خزانة|دولاب:8,سرير:6,قلم رصاص:4,مكتب:3,سفينة|قارب|مركب:3,رف|رفوف:2,نافذة|شباك:2,ملعقة خشب|ملعقة:1.5,عود ثقاب|كبريت:1.5,بيت|كوخ:1.5,مسطرة:1,سلم:1,ورق:1,عصا:1,صندوق:1,جيتار|عود:1,إطار صورة|برواز:0.6,لوح:0.6,شطرنج:0.4,جسر:0.4,سياج|سور:0.4,دمية|ألعاب:0.4,عود أسنان|خلة:0.4,مسبحة:0.4,كمان:0.3,شماعة:0.3,برميل:0.3,مضرب بيسبول:0.2,مشط:0.2,قبقاب:0.2,مشربية:0.2,مجداف:0.2,عربة:0.2,منبر:0.1,جنغا:0.1"},
+{c:"جغرافيا",q:"اذكر دولة آسيوية غير عربية",f:"آسيا أكبر القارات مساحةً وأكثرها سكانًا.",a:"الصين:20,اليابان:20,الهند:15,كوريا|كوريا الجنوبية:8,تركيا:6,إيران:4,باكستان:4,إندونيسيا:3,ماليزيا:3,تايلاند:3,الفلبين:2,روسيا:1.5,أفغانستان:1.5,فيتنام:1.5,سنغافورة:1.5,بنغلاديش:1,كوريا الشمالية:1,منغوليا:0.6,سريلانكا:0.6,نيبال:0.6,المالديف:0.6,كازاخستان:0.4,أوزبكستان:0.4,ميانمار|بورما:0.3,كمبوديا:0.3,تايوان:0.3,أذربيجان:0.3,لاوس:0.2,جورجيا:0.2,أرمينيا:0.2,طاجيكستان:0.1,قيرغيزستان:0.1,تركمانستان:0.1,بوتان:0.1,بروناي:0.1,تيمور الشرقية:0.05"},
+{c:"منوعات",q:"اذكر شيئًا ساخنًا",f:"تبلغ حرارة سطح الشمس نحو ٥٥٠٠ درجة مئوية.",a:"الشمس:25,نار:20,شاي:8,قهوة:6,فرن:5,شطة|فلفل حار|فلفل:5,بركان|حمم:4,صحراء:3,ماء مغلي|ماء ساخن:2,صيف:2,شوربة|حساء:2,مكواة:1.5,حمام|ساونا:1,جمر|فحم:1,مدفأة|دفاية:1,لهب|شعلة:0.5,حديد:0.5,غلاية:0.5,حمى|حرارة:0.4,رمل:0.4,شمعة:0.4,ميكروويف:0.3,كوكب الزهرة:0.3,توابل:0.3,ولاعة:0.3,سشوار|مجفف الشعر:0.3,زنجبيل:0.2,نواة الأرض|لب الأرض:0.2,سيارة:0.2,محرك:0.2,فلفل هالبينو:0.1,ينبوع حار|عين حارة:0.1"},
+{c:"البيت",q:"اذكر شيئًا في غرفة النوم",f:"يقضي الإنسان نحو ثلث عمره نائمًا.",a:"سرير:35,وسادة|مخدة:10,خزانة|دولاب:10,بطانية|لحاف|غطاء:6,مرآة|مراية:5,مصباح|أباجورة|لمبة:4,منبه:3,ستارة|ستائر:3,سجادة:2,تلفاز|تلفزيون:2,مكيف:2,تسريحة:1.5,كرسي:1,مكتب:1,ملابس:1,كومودينو|طاولة جانبية:1,نافذة|شباك:1,هاتف|جوال:1,مروحة:0.6,شماعة:0.5,شاحن:0.5,كتاب:0.5,ساعة:0.5,فرشة|مرتبة:0.5,نعال|شبشب:0.4,عطر:0.4,ملاءة|شرشف:0.4,صورة|برواز:0.3,دمية|دبدوب:0.3,سجادة صلاة:0.3,مرطب جو|معطر:0.1"},
+{c:"طعام",q:"اذكر شيئًا تشربه",f:"الشاي أكثر المشروبات استهلاكًا في العالم بعد الماء.",a:"ماء:30,عصير:15,شاي:12,قهوة:10,حليب|لبن:7,مشروب غازي|كولا|بيبسي:5,عصير برتقال:2,كركديه:1.5,لبن رائب|عيران|شنينة:1,سحلب:1,قمر الدين:1,تمر هندي:1,عرقسوس:1,ليموناضة|عصير ليمون:1,كاكاو|شوكولاتة ساخنة:1,ميلك شيك|ميلكشيك:0.6,يانسون:0.5,نعناع:0.5,مشروب طاقة:0.5,قهوة عربية:0.5,شاي كرك|كرك:0.5,سموذي:0.4,زنجبيل:0.4,قرفة:0.4,حساء|شوربة:0.4,سوبيا:0.3,جلاب:0.3,بابونج:0.3,لاتيه:0.3,كابتشينو:0.3,خروب:0.3,ماء جوز الهند:0.2,متة:0.2,ماتشا:0.1,كمبوتشا:0.05,ماء الورد:0.05"},
+{c:"ثقافة",q:"اذكر شيئًا يُلبس على الرأس",f:"انتشر الطربوش في الدولة العثمانية خلال القرن التاسع عشر.",a:"قبعة|برنيطة|كاب:30,حجاب|طرحة:10,شماغ|غترة:10,عمامة:8,طاقية:6,خوذة:5,تاج:5,طربوش:4,عقال:3,كوفية:2,باروكة:1,شال:1,نقاب:1,بيريه:0.6,عصابة|باندانا:0.6,إكليل:0.4,سماعات:0.4,قلنسوة:0.3,قبعة التخرج:0.3,قبعة رعاة البقر|كاوبوي:0.3,لثام:0.3,بونيه:0.3,توكة|مشبك:0.3,قبعة الطباخ:0.2,طاقية إخفاء:0.05"},
+{c:"طعام",q:"اذكر شيئًا يُصنع من الحليب",f:"تحتاج صناعة كيلوغرام واحد من الجبن الصلب إلى نحو عشرة لترات من الحليب.",a:"جبن|جبنة:35,زبدة:15,لبن|زبادي|روب:15,آيس كريم|بوظة|جيلاتي|ايسكريم:10,قشطة|كريمة:5,لبنة:4,سمن:3,رز بلبن|أرز بالحليب|رز بحليب:2,شوكولاتة:2,مهلبية:1.5,ميلك شيك:0.6,عيران|شنينة:0.6,أقط|بقل|جميد|كشك:0.5,أم علي:0.4,حليب مجفف|حليب بودرة:0.3,بودينغ|بودنغ:0.3,كاسترد:0.3,تشيز كيك:0.3,موزاريلا:0.3,حلوم|حلومي:0.2,جبنة قريش|قريش:0.2,سحلب:0.2,مش:0.1,كفير:0.05"},
+{c:"منوعات",q:"اذكر شيئًا لونه أخضر",f:"تكتسب النباتات لونها الأخضر من صبغة الكلوروفيل التي تمتص الضوء.",a:"شجرة|أشجار|ورق شجر|أوراق:25,عشب|حشيش|نجيلة:15,ضفدع:5,خيار:5,خس:3,تفاح أخضر|تفاحة خضراء:2,نعناع:2,بقدونس:2,زيتون:2,هالك:1.5,علم السعودية:1.5,ليمون أخضر|لايم:1,صبار:1,فلفل أخضر:1,كيوي:1,أفوكادو:1,زمرد:1,إشارة المرور|الإشارة الخضراء:1,بازلاء:1,عنب أخضر:0.6,حرباء|سحلية:0.6,بروكلي:0.6,ببغاء:0.5,حديقة:0.5,ملوخية:0.5,كوسة:0.4,فستق حلبي|فستق:0.4,شريك:0.4,بامية:0.3,طحالب:0.3,دولار:0.3,جرادة:0.2,يرقة|دودة:0.2,ثعبان أخضر:0.1,ماتشا:0.1"},
+{c:"حيوانات",q:"اذكر حيوانًا مفترسًا",f:"الفهد أسرع الحيوانات البرية، وقد تتجاوز سرعته ١٠٠ كم في الساعة لمسافات قصيرة.",a:"أسد:35,نمر:15,ذئب:8,فهد:6,تمساح:5,دب:4,قرش:4,ضبع:3,نسر:2,ثعلب:2,ثعبان|أفعى:2,جاكوار|يغور:1,نمر أسود|فهد أسود|بانثر:1,صقر:1,حوت قاتل|أوركا:0.8,دب قطبي:0.6,وشق:0.5,ابن آوى|واوي:0.5,تنين كومودو:0.4,بيرانا|سمك البيرانا:0.4,كوجر|أسد الجبال:0.3,بومة:0.3,عنكبوت:0.3,نمر الثلوج:0.3,عقرب:0.2,نمس:0.2,ابن عرس:0.2,قيوط|كايوتي:0.1,غرير|زبزب:0.1,شيطان تسمانيا:0.1,سرعوف:0.1,باراكودا:0.05"},
+{c:"منوعات",q:"اذكر شيئًا تجده في الحديقة",f:"حدائق بابل المعلقة واحدة من عجائب الدنيا السبع القديمة.",a:"شجرة|أشجار:25,ورود|وردة|زهور|زهرة:20,عشب|نجيلة:8,أرجوحة|مرجيحة:6,كرسي|مقعد:6,نافورة:3,زحليقة|زلاقة:2,عصفور|طيور:2,أطفال:2,فراشة:1.5,بحيرة:1,كلب:0.6,حمام:0.6,ممر:0.5,سلة مهملات:0.5,نحل:0.5,قطة:0.5,ملعب:0.5,مصباح|عمود إنارة:0.4,بطة:0.4,تمثال:0.4,شواية|شواء:0.4,مظلة:0.3,دراجة:0.3,بائع آيس كريم:0.3,سياج|سور:0.3,خرطوم:0.3,نمل:0.3,مرشة|رشاش:0.3,حارس:0.2,كشك:0.2,صخور|حجارة:0.2,دودة:0.1,بيت الطيور:0.1,فزاعة:0.05"},
+{c:"ثقافة",q:"اذكر فردًا من أفراد العائلة",f:"للعربية كلمات دقيقة للقرابة؛ فالعم أخو الأب، والخال أخو الأم، والسِّلفة زوجة أخي الزوج.",a:"أم|ماما|والدة:30,أب|بابا|والد:25,أخ:10,أخت:8,جد|جدي:6,جدة|تيتة|ستي:5,عم:4,خال:3,عمة:2,خالة:2,ابن:1.5,بنت|ابنة:1,ابن عم|ولد عم:1,ابن خال:0.5,زوج:0.5,زوجة:0.5,حفيد:0.4,ابنة عم|بنت عم:0.4,حماة:0.3,توأم:0.3,حفيدة:0.2,صهر:0.2,نسيب:0.2,حمو:0.1,كنة|زوجة الابن:0.1,ابن أخ:0.1,ابن أخت:0.1,سلفة:0.05,عديل:0.05,جد الجد|الجد الأكبر:0.05,ربيب:0.02"},
+{c:"طعام",q:"اذكر نوعًا من الحلويات",f:"تُعد الكنافة من أشهر حلويات بلاد الشام ومصر، وتزدهر خاصةً في رمضان.",a:"كنافة:15,بسبوسة|هريسة:10,بقلاوة:10,كيك|كعكة|جاتوه:8,شوكولاتة:8,آيس كريم|بوظة:5,قطايف:5,لقيمات|لقمة القاضي|عوامة|زلابية:4,معمول:4,أم علي:3,دونات:2,مهلبية:2,رز بلبن|أرز بالحليب:2,كعك:2,حلاوة|حلاوة طحينية:1.5,تشيز كيك:1.5,غريبة:1,كريم كراميل:1,بسكويت:1,كوكيز:0.8,تيراميسو:0.6,براونيز:0.6,بلح الشام:0.6,بان كيك|فطائر:0.6,كب كيك:0.5,وافل:0.5,حلقوم|راحة|ملبن:0.5,ماكرون:0.3,مشبك:0.3,كليجا:0.3,عيش السرايا:0.3,عصيدة:0.3,كرواسون:0.3,بليلة:0.2,حلاوة المولد:0.2,شعيبيات:0.2,سمسمية:0.2,زنود الست:0.2,كرابيج:0.1,مدلوقة:0.05"},
+{c:"علوم",q:"اذكر شيئًا تجده في المستشفى",f:"يُنسب إلى ابن النفيس وصف الدورة الدموية الصغرى في القرن الثالث عشر الميلادي.",a:"طبيب|دكتور:25,ممرض|ممرضة:12,سرير:10,مريض:8,دواء|أدوية:6,حقنة|إبرة:5,إسعاف|سيارة إسعاف:4,كرسي متحرك:3,سماعة الطبيب|سماعة:3,غرفة عمليات:2,مشرط:1.5,ضمادة|شاش:1.5,محلول|مغذي:1.5,أشعة|جهاز أشعة:1.5,قفازات:1,كمامة:1,صيدلية:1,ميزان حرارة|ترمومتر:1,نقالة:0.8,طوارئ:0.6,دم|بنك الدم:0.5,جبس:0.5,جهاز تنفس:0.4,مختبر:0.4,استقبال:0.4,جهاز ضغط:0.3,عكاز:0.3,قطن:0.3,معقم|كحول:0.3,رنين مغناطيسي:0.2,حاضنة:0.2,مصعد:0.2,مقص:0.2,منظار:0.1,ملف المريض:0.1,زوار:0.1"},
+{c:"علوم",q:"اذكر جهازًا يعمل بالكهرباء",f:"قدّم توماس إديسون عام ١٨٧٩ مصباحًا متوهجًا عمليًا يمكن تسويقه.",a:"ثلاجة:15,تلفاز|تلفزيون:15,مكيف:8,غسالة:8,مصباح|لمبة:6,حاسوب|كمبيوتر|لابتوب:6,هاتف|جوال:5,مروحة:4,ميكروويف:4,مكواة:3,سشوار|مجفف الشعر:2,خلاط:2,مكنسة كهربائية:2,سيارة كهربائية:1,غلاية:1,فرن:1,قطار|مترو:1,مصعد:1,سخان:1,بلايستيشن|بلاي ستيشن:0.6,راوتر:0.5,طابعة:0.5,ماكينة حلاقة:0.4,ساعة:0.3,سماعة:0.3,كاميرا:0.3,روبوت:0.3,سكوتر كهربائي|سكوتر:0.3,محمصة:0.3,ماكينة قهوة:0.3,قلاية هوائية|اير فراير:0.3,فرشاة أسنان كهربائية:0.2,مضخة:0.2,إشارة مرور:0.2,جرس:0.2,مكبر صوت:0.2,سلم كهربائي:0.2,ماكينة خياطة:0.1"},
+{c:"علوم",q:"اذكر عالمًا أو مخترعًا مشهورًا",f:"كلمة «خوارزمية» مأخوذة من اسم العالم محمد بن موسى الخوارزمي.",a:"أينشتاين|اينشتين:20,نيوتن|إسحاق نيوتن:15,إديسون|اديسون:10,ابن سينا:8,الخوارزمي:5,ابن الهيثم:5,جابر بن حيان:3,غاليليو|جاليليو:3,نيكولا تسلا|تسلا:3,ماري كوري:2,أحمد زويل|زويل:2,داروين:1.5,ابن النفيس:1.5,عباس بن فرناس:1,ستيفن هوكينغ|هوكينج:1,غراهام بل|جراهام بل:1,ابن خلدون:1,الرازي:1,الإدريسي:0.6,البيروني:0.6,أرخميدس:0.6,فيثاغورس:0.6,فاراداي:0.5,باستور:0.5,الزهراوي:0.5,ابن رشد:0.5,ليوناردو دافنشي|دافنشي:0.5,الفارابي:0.4,أرسطو:0.4,ألكسندر فلمنغ|فلمنغ:0.4,ستيف جوبز:0.4,بيل غيتس:0.4,الكندي:0.3,عمر الخيام:0.2,مندل:0.2,كوبرنيكوس:0.2,مصطفى مشرفة|مشرفة:0.2,فاروق الباز:0.2,كبلر:0.1,ماكسويل:0.1,نيلز بور|بور:0.1,تورينغ:0.1,شرودنغر:0.05"},
+{c:"ثقافة",q:"اذكر شاعرًا عربيًا",f:"من أشهر أبيات المتنبي: «الخيل والليل والبيداء تعرفني».",a:"المتنبي:30,أحمد شوقي|شوقي:15,نزار قباني|نزار:12,محمود درويش|درويش:8,امرؤ القيس:5,عنترة|عنترة بن شداد:5,حافظ إبراهيم:3,أبو القاسم الشابي|الشابي:3,أبو نواس:2,جرير:1.5,جبران خليل جبران|جبران:1.5,الفرزدق:1,المعري|أبو العلاء المعري:1,أبو تمام:1,إيليا أبو ماضي:1,الخنساء:1,حسان بن ثابت:0.8,البحتري:0.6,زهير بن أبي سلمى:0.6,بدر شاكر السياب|السياب:0.6,فاروق جويدة:0.6,تميم البرغوثي:0.6,قيس بن الملوح|مجنون ليلى:0.6,طرفة بن العبد:0.4,أبو فراس الحمداني:0.4,صلاح جاهين:0.4,عمرو بن كلثوم:0.3,ابن زيدون:0.3,أحمد مطر:0.3,جميل بثينة:0.3,الإمام الشافعي|الشافعي:0.3,أحمد فؤاد نجم:0.3,الأبنودي|عبد الرحمن الأبنودي:0.3,الأخطل الصغير:0.2,الجواهري:0.2,لبيد بن ربيعة:0.2,بشار بن برد:0.2,عمر بن أبي ربيعة:0.2,غازي القصيبي:0.2,سميح القاسم:0.2,أمل دنقل:0.2,إبراهيم ناجي:0.2,ولادة بنت المستكفي:0.05"},
+{c:"طبيعة",q:"اذكر نوعًا من الزهور",f:"زهرة عباد الشمس تتبع حركة الشمس وهي صغيرة، ثم تثبت متجهةً نحو الشرق حين تنضج.",a:"وردة|ورد|جوري:35,ياسمين|فل:15,تيوليب|توليب:10,زنبق|سوسن|ليلي:6,عباد الشمس:5,لافندر|خزامى:4,أوركيد|أوركيدا|سحلبية:3,قرنفل:3,نرجس:2,أقحوان|بابونج:2,بنفسج:1.5,لوتس|زنبق الماء:1,شقائق النعمان|حنون:0.6,كاميليا:0.5,داليا:0.5,زهرة الكرز|ساكورا:0.4,غاردينيا|جاردينيا:0.4,ماغنوليا:0.3,بوغانفيليا|جهنمية:0.3,هيبسكس|كركديه:0.3,ليلك:0.3,بيجونيا:0.2,دفلى:0.2,زعفران:0.2,نيلوفر:0.2,ماريغولد|القطيفة:0.2,عصفور الجنة:0.1,بتونيا:0.1,جيربيرا:0.1,فريزيا:0.1,ختمية:0.1,إديلويس:0.03"},
+{c:"منوعات",q:"اذكر وسيلة مواصلات",f:"انطلقت أول سكة حديد عامة تسيّر قاطرات بخارية لنقل الركاب في إنجلترا عام ١٨٢٥.",a:"سيارة:30,طائرة:15,قطار:12,حافلة|باص|أتوبيس:10,دراجة|عجلة|بسكليت:6,سفينة|باخرة:4,دراجة نارية|موتوسيكل|موتور:4,مترو:3,تاكسي:2,قارب|مركب:2,هليكوبتر:1,ترام:1,توك توك:1,جمل:1,حصان:1,شاحنة|تريلا:1,صاروخ:0.6,ميكروباص:0.5,سكوتر:0.4,غواصة:0.4,تلفريك|عربة معلقة:0.3,منطاد:0.3,حنطور|عربة خيل:0.3,يخت:0.3,عبارة:0.3,قطار سريع:0.2,زورق:0.2,كاياك|كانو:0.1,زلاجة:0.1,فلوكة:0.1,سيارة إسعاف:0.1,مركبة فضائية:0.1,لوح تزلج|سكيت بورد:0.1,حوامة:0.05,دبابة:0.05"},
+{c:"البحر",q:"اذكر شيئًا تجده على الشاطئ",f:"تتكوّن معظم رمال الشواطئ الاستوائية البيضاء من فتات الأصداف والمرجان.",a:"رمل:30,صدف|صدفة|أصداف:15,ماء|بحر|أمواج|موج:10,شمسية|مظلة:6,ناس|سباحون:3,سلطعون|سرطان|كابوريا:4,نوارس|نورس:3,حجارة|صخور:3,قلعة رمل:2,منقذ|منقذ سباحة:2,كرسي:2,منشفة:2,قارب|مركب:1.5,طحالب:1,كرة:1,نجمة البحر|نجم البحر:1,بائع|بائع ذرة|كشك:1,قنديل البحر:0.6,مرجان:0.4,زجاجة:0.3,نفايات|قمامة:0.3,سلحفاة:0.3,برج المراقبة:0.3,حصى:0.4,ملح:0.2,جوز الهند|نخلة:0.5,أعشاب بحرية:0.3,لؤلؤة:0.1,زجاج بحري:0.05,رسالة في زجاجة:0.05,منارة:0.3,رصيف:0.2,شباك صيد:0.2"},
+{c:"البحر",q:"اذكر شيئًا مرتبطًا بالغوص",f:"كان الغوص على اللؤلؤ من أهم مصادر الرزق في الخليج العربي قبل اكتشاف النفط.",a:"أكسجين|أسطوانة أكسجين|اسطوانة:20,نظارة|نظارة غطس|قناع:15,زعانف:12,بدلة غوص|بدلة:10,سمك:6,مرجان:5,لؤلؤ|لؤلؤة:5,محار:4,بحر:4,غواص:3,ضغط:2,قارب:2,أنبوب تنفس|سنوركل:2,حزام أثقال|أوزان|ثقل:1,كاميرا:1,عمق:1,نوخذة:0.5,فطام|ملقط الأنف:0.3,الديين|سلة المحار:0.2,سيب|حبل:0.3,مصباح:0.4,ساعة غوص:0.3,بوصلة:0.2,منظم التنفس:0.4,سفينة غارقة|حطام:0.5,قرش:0.6,كهف:0.2,فقاعات:0.6,مرض تخفيف الضغط:0.1,حبل الأمان:0.1,غوص حر:0.2,غوص سكوبا|سكوبا:0.4"},
+{c:"منوعات",q:"اذكر شيئًا تجده في السوق",f:"تُعد أسواق مثل خان الخليلي في القاهرة وسوق الحميدية في دمشق من أشهر الأسواق التاريخية العربية.",a:"خضار:15,فواكه|فاكهة:15,ملابس:12,ناس|زبائن:6,بائع|تاجر:6,لحم|لحوم:4,سمك:3,أحذية:3,بهارات|توابل:3,خبز:3,عطور|عطر:2,ذهب|مجوهرات:2,سجاد:1.5,عربة|عربية:1,ميزان:1.5,أكياس:1.5,نقود|فلوس:1.5,تمر:1,ألعاب:1,حلويات:1,أواني:1,أقمشة|قماش:1,بيض:0.6,دجاج:0.6,بخور:0.6,إكسسوارات:0.5,حقائب|شنط:0.5,زيت:0.4,عسل:0.4,ورد|زهور:0.4,كتب:0.3,ساعات:0.3,مكسرات:0.4,فوانيس:0.2,تحف|أنتيكات:0.2,سلال:0.2,نحاس:0.2,حرامي|لص:0.05"},
+{c:"منوعات",q:"اذكر شيئًا يمكن أن تفتحه",f:"يُنسب اختراع السوستة (السحّاب) الحديثة إلى المهندس جدعون سوندباك عام ١٩١٣.",a:"باب:35,نافذة|شباك:12,كتاب:8,علبة:5,ثلاجة:5,حقيبة|شنطة:4,زجاجة|قنينة:4,هدية:3,صندوق:3,عين|عيون:2,فم:2,خزانة|دولاب:2,درج:1.5,رسالة|ظرف:1.5,هاتف|تطبيق:1,حساب بنكي|حساب:1,قلب:0.6,قفل:0.6,مظلة:0.6,ستارة:0.4,سوستة|سحاب:0.4,فتح الباب|بوابة:0.3,مطعم|محل:0.4,حنفية|صنبور:0.4,ملف:0.4,موضوع|نقاش:0.2,جوزة|جوز:0.2,بيضة:0.2,صنبور الغاز:0.1,طرد:0.3,خريطة:0.1,عقل|ذهن:0.2,فرصة:0.1,جرح:0.05"},
+{c:"منوعات",q:"اذكر شيئًا له أجنحة",f:"الخفاش هو الحيوان الثديي الوحيد القادر على الطيران الحقيقي.",a:"طائر|عصفور|طير:35,طائرة:20,فراشة:8,نحلة:4,ملاك:3,خفاش:4,ذبابة:3,حمامة:2,نسر:2,بعوضة:1,تنين:1,دجاجة:1,بطريق:0.8,يعسوب:0.6,خنفساء:0.3,جراد:0.4,نعامة:0.6,بيغاسوس|الحصان المجنح:0.3,طاحونة هواء:0.1,سيارة سباق|جناح خلفي:0.05,عنقاء|طائر الفينيق:0.2,بومة:0.3,السمك الطائر:0.1"},
+{c:"علوم",q:"اذكر عضوًا في جسم الإنسان لا يمكن العيش بدونه",f:"يضخ قلب الإنسان البالغ نحو ٥ لترات من الدم في الدقيقة أثناء الراحة.",a:"قلب:40,دماغ|مخ:25,رئة|رئتين:10,كبد:8,كلية|كلى:5,معدة:2,دم:2,جلد:1,بنكرياس:0.6,أمعاء:0.5,حبل شوكي|نخاع شوكي:0.5,جذع الدماغ:0.2,حجاب حاجز:0.2,شريان أبهر|الأبهر:0.1,قصبة هوائية:0.1,حلق|بلعوم:0.05,مريء:0.1,غدة كظرية:0.05,نخاع العظم:0.1"},
+{c:"منوعات",q:"اذكر شيئًا تجده في حقيبة السفر",f:"تُعد حقيبة السفر ذات العجلات اختراعًا حديثًا نسبيًا، وقد انتشرت في سبعينيات القرن العشرين.",a:"ملابس:35,جواز السفر|جواز:12,فرشاة أسنان|معجون أسنان:8,حذاء|أحذية:5,عطر:4,شاحن:4,منشفة:2,مشط|فرشاة شعر:2,أدوية|دواء:2,نقود|فلوس|محفظة:2,ملابس داخلية:2,هاتف:2,نظارة شمسية:1.5,صابون|شامبو:1.5,كتاب:1,مكياج:1,تذكرة:1,هدايا:1,ساعة:0.6,كاميرا:0.6,سماعات:0.6,قبعة:0.5,وسادة سفر:0.4,مظلة:0.3,خريطة:0.3,محول كهرباء|أدابتر:0.3,قفل:0.2,سجادة صلاة:0.3,مصحف:0.3,ماكينة حلاقة:0.3,مناديل:0.3,بيجاما:0.4,لابتوب:0.4,وجبات خفيفة:0.2,مايوه:0.3"}
+];
+
+// مناطق المحيط الحقيقية — أعماق بالمتر
+const ZONES=[
+ {from:0,name:"منطقة ضوء الشمس",col:"#1b8fb4",fact:"حتى عمق ٢٠٠ متر يصل ضوء كافٍ لعملية التمثيل الضوئي، ولذلك تعيش هنا معظم الكائنات البحرية."},
+ {from:200,name:"منطقة الشفق",col:"#0d5a7e",fact:"ضوء خافت كالغسق. كثير من كائنات هذه المنطقة تصعد ليلًا إلى السطح لتتغذى، في أكبر هجرة يومية على الأرض."},
+ {from:1000,name:"منطقة منتصف الليل",col:"#06263f",fact:"ظلام دامس؛ الضوء الوحيد هنا تصنعه الكائنات بنفسها، والحرارة نحو ٤ درجات مئوية."},
+ {from:4000,name:"المنطقة السحيقة",col:"#03152a",fact:"الضغط هنا يزيد على ٤٠٠ ضعف الضغط عند السطح، والسهول السحيقة تغطي قرابة نصف سطح الأرض."},
+ {from:6000,name:"منطقة الخنادق",col:"#020a16",fact:"أعمق مكان معروف في المحيطات هو «تشالنجر ديب» في خندق ماريانا، على عمق يقارب ١١ كيلومترًا."}
+];
+
+// كائنات تكتشفها حين تبلغ عمقها
+const CREATURES=[
+ {id:"clown",m:20,name:"سمكة المهرج",fact:"تعيش بين لوامس شقائق النعمان البحرية اللاسعة، ويحميها مخاط يغطي جسمها."},
+ {id:"turtle",m:60,name:"السلحفاة الخضراء",fact:"تعود الإناث غالبًا لتضع بيضها على الشاطئ نفسه الذي فقست فيه."},
+ {id:"dolphin",m:150,name:"الدلفين",fact:"ينام بنصف دماغه بينما يبقى النصف الآخر يقظًا ليتنفس ويراقب الخطر."},
+ {id:"jelly",m:350,name:"قنديل البحر",fact:"لا دماغ له ولا قلب، ويتكوّن معظم جسمه من الماء."},
+ {id:"hatchet",m:700,name:"سمكة الفأس",fact:"تضيء بطنها لتمحو ظلّها فلا تراها المفترسات من أسفل."},
+ {id:"squid",m:1200,name:"الحبار العملاق",fact:"عيناه من أكبر العيون في المملكة الحيوانية، بقطر يقارب ٢٥ سنتيمترًا."},
+ {id:"angler",m:1800,name:"أبو الشص",fact:"تتدلّى من رأسه «صنارة» مضيئة يجذب بها فرائسه في الظلام."},
+ {id:"whale",m:2600,name:"حوت العنبر",fact:"يغوص أكثر من ألفي متر بحثًا عن الحبار، ويحبس أنفاسه أكثر من ساعة."},
+ {id:"dumbo",m:4200,name:"الأخطبوط دمبو",fact:"سُمّي بذلك لزعانف تشبه أذني الفيل، ويعيش في أعماق سحيقة."},
+ {id:"cucumber",m:5200,name:"خيار البحر",fact:"يتغذّى على الفتات المتساقط، ويكثر على قيعان المحيطات العميقة."},
+ {id:"snail",m:7400,name:"سمكة الحلزون",fact:"رُصدت إحدى أنواعها على عمق يقارب ٨٣٠٠ متر، من أعمق ما رُصدت فيه سمكة."},
+ {id:"amphi",m:9200,name:"مزدوجات الأرجل العملاقة",fact:"قشريات تعيش في قيعان أعمق الخنادق رغم الضغط الهائل."},
+ {id:"pearl",m:10900,name:"الدانة الكبرى",fact:"كنز الأعماق! لا يبلغ هذه النقطة إلا أمهر الغواصين."}
+];
+
+// الكائنات التي يلعب بها اللاعب — تُفتح بمجموع الأمتار
+const SKINS=[
+ {id:"turtle",name:"رحّال السلحفاة",need:0},
+ {id:"fish",name:"نونو سمكة المهرج",need:3000},
+ {id:"octo",name:"حبّور الأخطبوط",need:10000},
+ {id:"jelly",name:"لمعة القنديل",need:25000},
+ {id:"whale",name:"عنبر الحوت",need:50000},
+ {id:"angler",name:"فانوس أبو الشص",need:90000}
+];
+
+</script>
+<script>
+{
+// ================= أدوات =================
+const $=id=>document.getElementById(id);
+const ar=n=>Number(n).toLocaleString("ar-EG");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const rnd=n=>Math.floor(Math.random()*n);
+function norm(s){return String(s).trim().toLowerCase()
+ .replace(/[ً-ٰٟـ]/g,"")
+ .replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+ .replace(/[^ء-يa-z0-9 ]/g,"").split(/\s+/).filter(Boolean)
+ .map(w=>w.length>3&&w.startsWith("ال")?w.slice(2):w).join("")}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const QS=BANK.map(b=>{const a=b.a.split(",").map(s=>{const[n,p]=s.split(":");const names=n.split("|");return{name:names[0],keys:names.map(norm),p:+p}}).sort((x,y)=>y.p-x.p);const f=Math.min(1,97/a.reduce((s,x)=>s+x.p,0));a.forEach(x=>x.p=+(x.p*f).toFixed(3));return{c:b.c,q:b.q,f:b.f,a}});
+function match(q,raw){const k=norm(raw);if(!k)return null;
+ for(const a of q.a)if(a.keys.includes(k))return a;
+ if(k.length>=5)for(const a of q.a)if(a.keys.some(x=>x.length>=5&&lev(x,k)<=1))return a;return null}
+const pts=p=>Math.max(5,Math.round(100-p*3));
+const ptsC=(q,p)=>Math.max(5,Math.round(p/q.a[0].p*100));
+const score=(q,m,kind)=>m?(kind==="common"?ptsC(q,m.p):pts(m.p)):0;
+const TIERS=[[15,"حصاة","شائعة جدًا"],[5,"صدفة","معتادة"],[1.5,"مرجانة","غير متوقعة"],[0.4,"لؤلؤة","نادرة"],[0,"لؤلؤة سوداء","نادرة جدًا"]];
+const tier=p=>TIERS.find(t=>p>=t[0]);
+const pct=p=>(p<1?p.toLocaleString("ar-EG",{maximumFractionDigits:2}):ar(Math.round(p)))+"٪";
+function dKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayNum(){const[y,m,d]=dKey().split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,1))/864e5)+1}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(seed){const r=rng(seed),idx=QS.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx}
+const pick=(seed,n)=>shuffled(seed).slice(0,n);
+const daySeed=n=>n*7919+13;
+const S={get(k,d){try{const v=localStorage.getItem("dana_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("dana_"+k,JSON.stringify(v))}catch(e){}}};
+try{if(!localStorage.getItem("dana_hist")&&localStorage.getItem("ghaws_hist")){S.set("hist",JSON.parse(localStorage.getItem("ghaws_hist")).map(h=>({d:h.date,m:h.mode==="daily"?"daily":"free",t:h.total,dp:h.total*10})))}}catch(e){}
+const T=[];const later=(f,ms)=>{const id=setTimeout(f,ms);T.push(id);return id};
+let TICK=null;const stopTick=()=>{clearInterval(TICK);TICK=null};
+function stopAll(){T.forEach(clearTimeout);T.length=0;stopTick()}
+const shake=el=>{el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")};
+
+// ================= الصوت =================
+let AC=null,muted=S.get("mute",false);
+function sfx(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const seq={ok:[[620,.08],[880,.14]],pearl:[[660,.07],[880,.07],[1320,.22]],bad:[[200,.22]],tick:[[1300,.03]],dive:[[420,.5]],pop:[[900,.05]],win:[[523,.1],[659,.1],[784,.1],[1046,.3]]}[k];
+ let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="bad"?"triangle":"sine";o.frequency.setValueAtTime(f,t);if(k==="dive")o.frequency.exponentialRampToValueAtTime(90,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==="tick"?.05:.14,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.92}}catch(e){}}
+function soundBtn(){$("nSound").innerHTML=muted?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 8q3 4 0 8M19.5 5.5q5 6.5 0 13"/></svg>`;$("nSound").setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت")}
+
+// ================= الرسومات =================
+const ART={
+turtle:`<svg viewBox="0 0 120 90"><g class="fl" style="transform-origin:86px 66px"><ellipse cx="92" cy="70" rx="14" ry="6" transform="rotate(25 92 70)" fill="#5aa874"/></g><ellipse cx="90" cy="28" rx="13" ry="6" transform="rotate(-25 90 28)" fill="#5aa874"/><g class="fl" style="transform-origin:46px 60px"><path d="M48 60Q30 78 12 82Q28 70 40 55Z" fill="#6cc189"/></g><path d="M46 34Q34 18 16 13Q31 26 40 40Z" fill="#6cc189"/><ellipse cx="66" cy="47" rx="36" ry="25" fill="#2f7a4c"/><ellipse cx="66" cy="45" rx="29" ry="19" fill="#4fa36a"/><g fill="none" stroke="#2f7a4c" stroke-width="2.5"><path d="M56 33l10-5 10 5v11l-10 5-10-5z"/><path d="M56 44l-12 4M76 44l12 4M66 49v13M56 33l-8-6M76 33l8-6"/></g><circle cx="26" cy="44" r="14" fill="#8fd6a2"/><circle cx="21" cy="40" r="4" fill="#0d1d26"/><circle cx="19.6" cy="38.6" r="1.4" fill="#fff"/><path d="M14 49q5 4 10 1" stroke="#0d1d26" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="31" cy="48" r="3" fill="#ff9e9e" opacity=".6"/></svg>`,
+fish:`<svg viewBox="0 0 120 80"><path d="M92 40L116 20Q110 40 116 60Z" fill="#ff7a2e"/><path d="M50 20Q62 4 80 17Z" fill="#ff7a2e"/><ellipse cx="58" cy="40" rx="38" ry="23" fill="#ff8c3a"/><path d="M40 18Q46 40 40 62Q53 61 55 40Q53 19 40 18Z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M70 19Q76 40 70 61Q81 58 83 40Q81 22 70 19Z" fill="#fff" stroke="#222" stroke-width="2"/><g class="fl" style="transform-origin:60px 54px"><path d="M58 52Q66 70 54 72Q52 62 58 52Z" fill="#ff7a2e"/></g><circle cx="30" cy="36" r="7" fill="#fff"/><circle cx="29" cy="36" r="4.5" fill="#0d1d26"/><circle cx="27.6" cy="34.6" r="1.5" fill="#fff"/><path d="M20 48q4 3 8 0" stroke="#7a2a0a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+octo:`<svg viewBox="0 0 110 110"><g fill="none" stroke="#e46b93" stroke-width="9" stroke-linecap="round" class="tent"><path d="M30 62Q18 82 28 98Q34 104 26 106"/><path d="M44 66Q40 88 48 104"/><path d="M60 66Q66 88 58 104"/><path d="M76 62Q90 80 82 98Q78 104 86 106"/></g><ellipse cx="54" cy="42" rx="34" ry="32" fill="#f07ea2"/><ellipse cx="44" cy="26" rx="10" ry="6" fill="#fff" opacity=".35"/><circle cx="42" cy="48" r="6" fill="#fff"/><circle cx="41" cy="48" r="4" fill="#1a0d14"/><circle cx="66" cy="48" r="6" fill="#fff"/><circle cx="65" cy="48" r="4" fill="#1a0d14"/><circle cx="33" cy="58" r="4" fill="#ff4f7d" opacity=".5"/><circle cx="75" cy="58" r="4" fill="#ff4f7d" opacity=".5"/><path d="M48 58q6 5 12 0" stroke="#7a1a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+jelly:`<svg viewBox="0 0 100 120"><circle cx="50" cy="45" r="46" fill="#c7a6ff" opacity=".16"/><g fill="none" stroke="#dcc6ff" stroke-width="3" stroke-linecap="round" class="tent" opacity=".9"><path d="M28 56q-6 14 2 26t-2 26"/><path d="M42 58q6 14-2 28t4 24"/><path d="M58 58q-6 14 2 28t-4 24"/><path d="M72 56q6 14-2 26t2 26"/></g><path d="M12 56Q12 12 50 12Q88 12 88 56Q80 62 70 56Q60 63 50 56Q40 63 30 56Q20 62 12 56Z" fill="#b38cff" opacity=".92"/><path d="M24 34Q30 20 44 18" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/><circle cx="40" cy="40" r="3.5" fill="#20103a"/><circle cx="60" cy="40" r="3.5" fill="#20103a"/><path d="M45 47q5 4 10 0" stroke="#20103a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+whale:`<svg viewBox="0 0 170 90"><path d="M140 44L164 24Q158 44 166 62Z" fill="#53708f"/><path d="M8 34Q8 16 40 16L104 20Q132 26 146 42Q130 64 80 66L34 66Q8 64 8 42Z" fill="#6683a3"/><path d="M30 60Q80 70 128 52Q100 64 60 64Z" fill="#9db4cc"/><path d="M14 52L56 54" stroke="#3f5671" stroke-width="2.5" stroke-linecap="round"/><g class="fl" style="transform-origin:70px 60px"><path d="M66 58Q60 78 76 80Q78 68 74 58Z" fill="#53708f"/></g><circle cx="44" cy="40" r="4.5" fill="#0d1d26"/><circle cx="42.8" cy="38.8" r="1.5" fill="#fff"/><path d="M30 12q4-6 2-10M38 13q6-4 8-10" stroke="#cfefff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+angler:`<svg viewBox="0 0 130 110"><circle cx="26" cy="18" r="17" fill="#ffe680" opacity=".25"/><path d="M62 40Q50 6 28 14" stroke="#7a6a90" stroke-width="3" fill="none"/><circle cx="26" cy="18" r="7" fill="#fff3a6"/><path d="M104 64L126 46L120 66L126 86Z" fill="#3a2e4c"/><ellipse cx="70" cy="66" rx="40" ry="32" fill="#4a3b60"/><path d="M30 66Q50 92 86 80Q60 78 30 66Z" fill="#1a1024"/><path d="M34 68l5 7 3-8 5 9 3-9 5 9 4-8 5 8 3-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="58" cy="52" r="7" fill="#fff"/><circle cx="57" cy="52" r="4" fill="#0d0d16"/><circle cx="55.8" cy="50.8" r="1.4" fill="#fff"/><circle cx="92" cy="60" r="3" fill="#8fe3ff" opacity=".8"/><circle cx="84" cy="80" r="2.5" fill="#8fe3ff" opacity=".8"/></svg>`,
+dolphin:`<svg viewBox="0 0 150 80"><path d="M118 36L142 22L136 40L148 54L120 46Z" fill="#4f8fb8"/><path d="M70 28L86 8L92 30Z" fill="#4f8fb8"/><path d="M6 46Q14 40 24 38Q50 24 86 26Q114 30 124 42Q100 58 56 58Q28 58 18 50Q10 50 6 46Z" fill="#6aaed6"/><path d="M24 48Q56 60 100 50Q70 60 40 56Z" fill="#d6edf8"/><circle cx="34" cy="40" r="3.5" fill="#0d1d26"/><path d="M8 46q8 2 16 0" stroke="#2c5f80" stroke-width="2" fill="none"/></svg>`,
+hatchet:`<svg viewBox="0 0 100 80"><path d="M70 30L94 20L90 34L96 46Z" fill="#8fa3b8"/><path d="M12 28L64 18L76 32L56 72Q30 70 18 46Z" fill="#c3d0de"/><path d="M18 46Q30 70 56 72" stroke="#8fa3b8" stroke-width="3" fill="none"/><g fill="#7fe8ff" class="glow"><circle cx="28" cy="58" r="2.5"/><circle cx="36" cy="64" r="2.5"/><circle cx="45" cy="67" r="2.5"/><circle cx="54" cy="66" r="2.5"/></g><circle cx="26" cy="32" r="8" fill="#fff"/><circle cx="26" cy="31" r="5.5" fill="#0d1d26"/><circle cx="24" cy="29" r="1.6" fill="#fff"/></svg>`,
+squid:`<svg viewBox="0 0 180 90"><g fill="none" stroke="#c4554f" stroke-width="5" stroke-linecap="round" class="tent"><path d="M50 40Q30 30 16 38T4 30"/><path d="M50 44Q28 46 14 56T2 58"/><path d="M50 48Q34 60 22 72T8 80"/><path d="M50 36Q36 20 24 16T10 6"/></g><path d="M150 30L176 22L168 45L176 68L150 60Z" fill="#b3463f"/><path d="M56 30Q100 20 158 30Q170 45 158 60Q100 70 56 60Z" fill="#d0625a"/><circle cx="60" cy="45" r="16" fill="#d0625a"/><circle cx="62" cy="42" r="10" fill="#fff"/><circle cx="61" cy="42" r="7" fill="#0d1d26"/><circle cx="58.5" cy="39.5" r="2.4" fill="#fff"/><g fill="#a33a35" opacity=".6"><circle cx="100" cy="36" r="3"/><circle cx="120" cy="50" r="3"/><circle cx="136" cy="38" r="2.5"/></g></svg>`,
+dumbo:`<svg viewBox="0 0 110 100"><g class="fl" style="transform-origin:28px 30px"><ellipse cx="18" cy="26" rx="14" ry="8" transform="rotate(-30 18 26)" fill="#f7b796"/></g><g class="fl" style="transform-origin:82px 30px"><ellipse cx="92" cy="26" rx="14" ry="8" transform="rotate(30 92 26)" fill="#f7b796"/></g><path d="M22 52Q20 86 34 90Q44 80 55 92Q66 80 76 90Q90 86 88 52Z" fill="#e98e6c"/><ellipse cx="55" cy="44" rx="34" ry="30" fill="#f2a07b"/><ellipse cx="44" cy="30" rx="9" ry="5" fill="#fff" opacity=".35"/><circle cx="44" cy="48" r="6" fill="#fff"/><circle cx="44" cy="48" r="4" fill="#20100a"/><circle cx="66" cy="48" r="6" fill="#fff"/><circle cx="66" cy="48" r="4" fill="#20100a"/></svg>`,
+cucumber:`<svg viewBox="0 0 130 60"><ellipse cx="66" cy="34" rx="54" ry="15" fill="#b45d8f" opacity=".92"/><g fill="#e8a7c8"><circle cx="34" cy="30" r="3"/><circle cx="52" cy="26" r="3"/><circle cx="70" cy="25" r="3"/><circle cx="88" cy="26" r="3"/><circle cx="104" cy="30" r="3"/></g><g stroke="#e8a7c8" stroke-width="2.5" stroke-linecap="round" class="tent"><path d="M14 30l-8-8M14 34H4M14 38l-8 8"/></g><g stroke="#8a3f6a" stroke-width="2"><path d="M30 48v6M46 49v6M62 49v6M78 49v6M94 48v6"/></g></svg>`,
+snail:`<svg viewBox="0 0 130 70"><path d="M10 34Q10 14 38 14Q76 16 124 34Q76 52 38 54Q10 54 10 34Z" fill="#f4c6d4" opacity=".88"/><path d="M50 14Q80 10 110 30" stroke="#e9a3b9" stroke-width="3" fill="none"/><path d="M40 54Q70 62 104 40" stroke="#e9a3b9" stroke-width="3" fill="none"/><circle cx="30" cy="30" r="4" fill="#3a1a26"/><ellipse cx="60" cy="34" rx="14" ry="8" fill="#e98fa9" opacity=".5"/></svg>`,
+amphi:`<svg viewBox="0 0 120 80"><g stroke="#d6cdb5" stroke-width="2" stroke-linecap="round"><path d="M30 50l-6 16M44 56l-4 16M58 58v16M72 56l4 16M86 50l6 14"/><path d="M18 34Q6 20 4 6M20 32Q14 14 20 2"/></g><g fill="#efe6cf"><ellipse cx="24" cy="38" rx="12" ry="11"/><ellipse cx="38" cy="44" rx="11" ry="13"/><ellipse cx="52" cy="47" rx="11" ry="13"/><ellipse cx="66" cy="47" rx="11" ry="13"/><ellipse cx="80" cy="44" rx="11" ry="12"/><ellipse cx="93" cy="38" rx="10" ry="10"/><path d="M100 34L116 26L110 42Z"/></g><circle cx="20" cy="34" r="3" fill="#20100a"/></svg>`,
+pearl:`<svg viewBox="0 0 120 100"><circle cx="60" cy="56" r="46" fill="#fff4d6" opacity=".2"/><path d="M14 62Q24 18 60 14Q96 18 106 62Q60 50 14 62Z" fill="#9a86ad"/><g stroke="#7d6a8f" stroke-width="3" fill="none"><path d="M60 16V50M60 16Q42 34 34 56M60 16Q78 34 86 56"/></g><circle cx="60" cy="58" r="16" fill="#fff6e4"/><circle cx="54" cy="52" r="5" fill="#fff"/><path d="M14 64Q60 100 106 64Q96 86 60 90Q24 86 14 64Z" fill="#7d6a8f"/></svg>`
+};
+const art=id=>ART[{clown:"fish"}[id]||id]||ART.turtle;
+function pearlSVG(p){if(p==null)return`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="none" stroke="rgba(170,225,240,.35)" stroke-width="3" stroke-dasharray="6 6"/><path d="M38 44l24 24M62 44L38 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/></svg>`;
+ const t=tier(p)[1];const col={"حصاة":["#9aa3a6","#5d676b"],"صدفة":["#ffd9c2","#d98b6a"],"مرجانة":["#ff9b7d","#c4452e"],"لؤلؤة":["#fffaf0","#b9a98f"],"لؤلؤة سوداء":["#8a9ab8","#141a2a"]}[t];
+ const r=t==="حصاة"?22:t==="صدفة"?25:28,id="g"+rid();
+ const glow=(t==="لؤلؤة"||t==="لؤلؤة سوداء")?`<circle cx="50" cy="56" r="${r+12}" fill="${t==="لؤلؤة"?"#fff4d6":"#8fb3ff"}" opacity=".2"/>`:"";
+ return`<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></radialGradient></defs>${glow}<ellipse cx="50" cy="86" rx="${r}" ry="5" fill="#000" opacity=".3"/>${t==="صدفة"?`<path d="M25 72Q50 20 75 72Z" fill="url(#${id})"/><g stroke="${col[1]}" stroke-width="2" opacity=".6"><path d="M50 30V72M50 30L36 72M50 30L64 72"/></g>`:`<circle cx="50" cy="56" r="${r}" fill="url(#${id})"/><circle cx="${50-r*.35}" cy="${56-r*.38}" r="${r*.22}" fill="#fff" opacity=".8"/>`}</svg>`}
+
+// ================= العالم والكاميرا =================
+const SKY=560,MAXM=11000,MAP=[[0,0],[200,760],[1000,1560],[4000,2760],[6000,3360],[11000,4660]];
+const wy=m=>{m=Math.max(0,Math.min(MAXM,m));for(let i=1;i<MAP.length;i++)if(m<=MAP[i][0]){const[a,pa]=MAP[i-1],[b,pb]=MAP[i];return SKY+pa+(m-a)/(b-a)*(pb-pa)}return SKY+MAP[MAP.length-1][1]};
+let VIEW="home",DEPTH=0,MENU_DEPTH=320;
+function buildWorld(){
+ const w=$("world");w.style.height=(wy(MAXM)+700)+"px";
+ w.style.background=`linear-gradient(180deg,#5fbde8 0,#a6dcf2 ${SKY*.7}px,#dcf3f9 ${SKY-8}px,#2fb0d0 ${SKY}px,#1a87b0 ${wy(120)}px,#0f5f86 ${wy(400)}px,#0a3d5e ${wy(1000)}px,#05213a ${wy(2500)}px,#03152a ${wy(4000)}px,#020b17 ${wy(6000)}px,#01060d ${wy(10000)}px,#2a2418 ${wy(10990)}px,#1a160f 100%)`;
+ const R=rng(42);let h="";
+ h+=`<div class="d" style="left:7%;top:${SKY*.16}px"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="62" fill="#fff6c9" opacity=".35"/><circle cx="65" cy="65" r="40" fill="#fff1a8"/></svg></div>`;
+ [[14,.14,1],[58,.06,1.3],[80,.3,.8],[36,.4,.6],[90,.05,.7]].forEach(([x,y,s])=>{h+=`<div class="d cloud" style="left:${x}%;top:${SKY*y}px;animation-duration:${50+s*40}s"><svg width="${200*s}" height="${70*s}" viewBox="0 0 200 70"><g fill="#fff" opacity=".92"><ellipse cx="60" cy="44" rx="50" ry="22"/><ellipse cx="110" cy="32" rx="46" ry="28"/><ellipse cx="150" cy="46" rx="40" ry="20"/></g></svg></div>`});
+ // سفينة غوص تقليدية
+ h+=`<div class="d bob" style="left:66%;top:${SKY-96}px"><svg width="190" height="110" viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="4"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#f2e6cc"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#e6d6b4"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="3"/><circle cx="60" cy="92" r="3" fill="#3b2a1c"/><circle cx="96" cy="94" r="3" fill="#3b2a1c"/><circle cx="132" cy="92" r="3" fill="#3b2a1c"/></svg></div>`;
+ const wave=c=>{let p="M0 20";for(let x=0;x<2400;x+=100)p+=` Q${x+25} 6 ${x+50} 20 T${x+100} 20`;return`<svg viewBox="0 0 2400 40" preserveAspectRatio="none"><path d="${p} L2400 40 L0 40Z" fill="${c}"/></svg>`};
+ h+=`<div class="waves" style="top:${SKY-22}px">${wave("#3cb9d6")}${wave("#2fb0d0")}</div>`;
+ h+=`<div class="d" style="left:0;right:0;top:${SKY}px;height:${wy(250)-SKY}px;background:repeating-linear-gradient(100deg,transparent 0 70px,rgba(255,255,255,.07) 70px 110px,transparent 110px 200px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)"></div>`;
+ for(let i=0;i<10;i++){const m=10+R()*190,x=5+R()*85,c=i%2?"#0d4f6e":"#126a8c";h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;animation-delay:${-R()*4}s"><svg width="90" height="40" viewBox="0 0 90 40"><g fill="${c}" opacity=".6">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg></div>`}
+ for(let i=0;i<9;i++){const m=230+R()*800,x=4+R()*88,s=20+R()*24;h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;opacity:.5;animation-duration:${5+R()*4}s"><svg width="${s}" height="${s*1.2}" viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fd8ff" opacity=".6"/><g stroke="#9fd8ff" stroke-width="4" fill="none" opacity=".5"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg></div>`}
+ for(let i=0;i<70;i++){const m=1000+R()*9800,x=R()*98,s=2+R()*4,c=["#7fe8ff","#b6ffb0","#ffe680","#c7a6ff"][i%4];h+=`<div class="d" style="left:${x}%;top:${wy(m)}px;width:${s}px;height:${s}px;border-radius:50%;background:${c};box-shadow:0 0 ${s*3}px ${c};opacity:.8"></div>`}
+ CREATURES.forEach((c,i)=>{const x=i%2?8+R()*30:58+R()*30,w=c.id==="whale"||c.id==="squid"?200:c.id==="pearl"?150:110;h+=`<div class="d ${c.id==="pearl"?"":"swim"}" style="left:${x}%;top:${wy(c.m)-w*.3}px;width:${w}px;animation-delay:${-i}s">${art(c.id)}</div>`});
+ h+=`<div class="d" style="left:0;right:0;top:${wy(10930)}px"><svg width="100%" height="200" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 90Q120 40 260 80T520 70T780 90T1000 60V200H0Z" fill="#3a3122"/><path d="M0 120Q200 90 420 120T1000 110V200H0Z" fill="#2a2418"/><g fill="#5a4a30"><path d="M160 80l12-46 12 46z"/><path d="M820 88l10-38 10 38z"/></g><g fill="#cfd8dc" opacity=".25"><circle cx="172" cy="20" r="8"/><circle cx="176" cy="0" r="6"/><circle cx="830" cy="36" r="7"/></g></svg></div>`;
+ w.innerHTML=h;
+}
+const zoneOf=m=>[...ZONES].reverse().find(z=>m>=z.from);
+function camY(){const H=innerHeight;
+ if(VIEW==="home")return-(SKY-H*.6)-scrollY*.55;
+ const m=(VIEW==="play"||VIEW==="end")?DEPTH:MENU_DEPTH;return-(wy(m)-H*.5)}
+let camRAF=0;
+function applyCam(anim){const w=$("world");w.classList.toggle("anim",!!anim);w.style.transform=`translateY(${camY()}px)`;placeBuddy(anim);
+ const m=VIEW==="home"?0:(VIEW==="play"||VIEW==="end")?DEPTH:MENU_DEPTH;$("snow").style.opacity=m>120?Math.min(.9,m/1500):0;
+ const g=$("gauge");g.classList.toggle("on",VIEW==="play"||VIEW==="end");$("gMk").style.top=(Math.sqrt(Math.min(m,MAXM)/MAXM)*100)+"%";$("gNum").textContent=ar(Math.round(m));$("gZone").textContent=zoneOf(m).name;$("pDepth").textContent=ar(Math.round(DEPTH))}
+function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760?110:150;b.style.width=bw+"px";b.classList.toggle("move",!!anim);let x,y,vis=true;
+ if(VIEW==="home"){x=W/2-bw/2;y=H*.6-scrollY*.55-bw*.5}
+ else{const gap=(W-800)/2;if(gap<bw+100)vis=false;else{x=90+(gap-90)/2-bw/2;y=H*.46-bw*.35}}
+ if(vis){b.style.setProperty("--bx",x+"px");b.style.setProperty("--by",y+"px")}
+ b.style.opacity=vis?1:0;b.querySelector(".in").classList.toggle("bob",VIEW==="home");b.querySelector(".in").classList.toggle("swim",VIEW!=="home")}
+function buddyFx(c){const b=$("buddy");b.classList.remove("hop","sad","joy");void b.offsetWidth;b.classList.add(c);later(()=>b.classList.remove(c),1100)}
+function setSkinArt(){const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
+function gaugeTicks(){$("gTube").insertAdjacentHTML("beforeend",[200,1000,4000,6000,11000].map(m=>`<span class="tk" style="top:${Math.sqrt(m/MAXM)*100}%">${ar(m)}</span>`).join(""))}
+function snow(){$("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
+
+// ================= التنقل =================
+const VIEWS=["home","play","end","friends","local","coll","stats","arch"];
+function show(v,opts={}){VIEW=v;VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));if(!opts.keep)window.scrollTo({top:0});applyCam(opts.anim!==false)}
+function toast(svg,txt){const t=$("toast");t.innerHTML=(svg||"")+`<div>${txt}</div>`;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3800)}
+
+// ================= العمق والاكتشاف =================
+function addDepth(points){if(points<=0)return;DEPTH+=points*10;applyCam(true);
+ const col=S.get("col",[]);for(const c of CREATURES)if(DEPTH>=c.m&&!col.includes(c.id)){col.push(c.id);S.set("col",col);later(()=>{toast(art(c.id),`<b>اكتشاف جديد:</b> ${esc(c.name)}<br><span class="muted" style="font-size:14px">${esc(c.fact)}</span>`);sfx("pearl")},1500)}}
+
+// ================= بطاقة السؤال =================
+function askCard(o){stopTick();const q=o.q;
+ $("card").innerHTML=`<div class="cat">${esc(q.c)}${o.head?" · "+o.head:""}</div><h2>${esc(q.q)}</h2>${o.end?`<span class="tleft" id="tl"></span><div class="timer"><i id="tb"></i></div>`:""}<form class="ansf" id="af" autocomplete="off"><input id="ai" type="text" placeholder="اكتب إجابتك هنا…" aria-label="إجابتك" maxlength="60" autocomplete="off" spellcheck="false"><button class="pri">${o.btn||"أرسل"}</button></form>${o.extra||""}<div class="hint">${o.hint||"فكّر في إجابة صحيحة لا تخطر على بال الآخرين."}</div>`;
+ const inp=$("ai");setTimeout(()=>inp.focus({preventScroll:true}),80);let done=false;
+ const fin=(to)=>{if(done)return;done=true;stopTick();o.onAnswer(inp.value.trim(),to)};
+ $("af").onsubmit=e=>{e.preventDefault();if(o.onSubmit){o.onSubmit(inp.value.trim(),inp);return}if(!inp.value.trim()){shake($("af"));return}fin(false)};
+ if(o.end){let last=-1;const step=()=>{const left=Math.max(0,o.end()-performance.now());const tb=$("tb");if(!tb){stopTick();return}tb.style.transform=`scaleX(${Math.min(1,left/o.span())})`;const s=Math.ceil(left/1000);if(s!==last){last=s;$("tl").textContent=ar(s);if(s<=5&&s>0)sfx("tick")}if(left<=0){if(o.onTimeout){stopTick();o.onTimeout()}else fin(true)}};step();TICK=setInterval(step,100)}
+ return{inp,fin}}
+const timed=sec=>{const e=performance.now()+sec*1000;return{end:()=>e,span:()=>sec*1000}};
+function rowsHTML(list,maxp,meName){return list.map(a=>`<div class="row${a.name===meName?" me":""}"><div class="bx"><i style="width:${Math.max(4,a.p/maxp*100)}%"></i><span>${esc(a.name)}</span></div><em>${pct(a.p)}</em></div>`).join("")}
+function allAnsHTML(q){return`<details class="all"><summary>كل الإجابات المقبولة (${ar(q.a.length)})</summary><div class="allans">${q.a.map(a=>`<span>${esc(a.name)}<em>${pct(a.p)}</em></span>`).join("")}</div></details>`}
+const factHTML=q=>q.f?`<div class="fact"><b>هل تعلم؟</b> ${esc(q.f)}</div>`:"";
+function setBar(label,prog,score){$("pLabel").innerHTML=label;$("pProg").innerHTML=prog||"";$("pScore").textContent=ar(score||0)}
+const dotsHTML=(n,i)=>`<span class="dots">${Array.from({length:n},(_,k)=>`<i class="${k<i?"done":k===i?"cur":""}"></i>`).join("")}</span>`;
+
+// ================= الأنماط الفردية =================
+let RUN=null;
+const MODEINFO={daily:"غوصة اليوم",free:"الغوص الحر",common:"مع التيار",endless:"الغوص اللانهائي",blitz:"سباق الأكسجين",net:"شبكة الصياد",arch:"غوصة من الأرشيف"};
+function beginDive(after){stopAll();DEPTH=0;show("play",{anim:false});$("card").innerHTML=`<div style="text-align:center;padding:30px"><h2 style="font-size:44px">استعد للغوص…</h2></div>`;
+ const b=$("buddy");VIEW="home";applyCam(false);buddyFx("hop");sfx("dive");
+ later(()=>{const s=document.createElement("div");s.className="splash";s.style.left=(innerWidth/2-80)+"px";s.style.top=(innerHeight*.6-20)+"px";document.body.appendChild(s);setTimeout(()=>s.remove(),1100)},450);
+ later(()=>{VIEW="play";DEPTH=40;applyCam(true)},700);later(after,1500)}
+function startSeq(mode,ids,opts={}){RUN={mode,ids,i:0,res:[],kind:opts.kind||"rare",dur:opts.dur||25,day:opts.day};beginDive(seqAsk)}
+function seqAsk(){const r=RUN,q=QS[r.ids[r.i]];setBar(esc(MODEINFO[r.mode])+(r.day?" #"+ar(r.day):""),dotsHTML(r.ids.length,r.i),r.res.reduce((s,x)=>s+x.pts,0));
+ askCard({q,head:`السؤال ${ar(r.i+1)} من ${ar(r.ids.length)}`,...timed(r.dur),hint:r.kind==="common"?"قل ما سيقوله أغلب الناس! كلما كانت إجابتك أشيع ربحت أكثر.":null,onAnswer:(raw)=>seqReveal(raw)})}
+function soloVerdict(q,raw,m,p,kind){if(m){const t=tier(m.p);return`<div class="verdict">${pearlSVG(m.p)}<div><h3>${esc(t[1])}: ${esc(m.name)}</h3><div class="pts">+${ar(p)}</div><p>إجابة ${t[2]}. يقولها نحو ${pct(m.p)} من الناس${kind==="common"?`، والأشيع «${esc(q.a[0].name)}» بنسبة ${pct(q.a[0].p)}`:""}.</p></div></div>`}
+ return`<div class="verdict">${pearlSVG(null)}<div><h3>${raw?"لم تُحسب الإجابة":"انتهى الوقت"}</h3><div class="pts">+${ar(0)}</div><p>${raw?`«${esc(raw)}» ليست ضمن الإجابات المقبولة لهذا السؤال.`:"لم تكتب إجابة قبل انتهاء الوقت."}</p></div></div>`}
+function seqReveal(raw){const r=RUN,q=QS[r.ids[r.i]],m=raw?match(q,raw):null,p=score(q,m,r.kind);r.res.push({qi:r.ids[r.i],raw,name:m&&m.name,p:m?m.p:null,pts:p});
+ if(m){sfx(m.p<1.5?"pearl":"ok");buddyFx("joy");addDepth(p)}else{sfx("bad");buddyFx("sad")}
+ const maxp=q.a[0].p;
+ $("card").innerHTML=`<div class="cat">${esc(q.c)} · ${esc(q.q)}</div>${soloVerdict(q,raw,m,p,r.kind)}<div class="cols"><div><h4>الأكثر شيوعًا</h4>${rowsHTML(q.a.slice(0,6),maxp,m&&m.name)}</div><div><h4>لآلئ فاتتك: الأندر</h4>${rowsHTML(q.a.slice(-5).reverse(),maxp,m&&m.name)}</div></div>${factHTML(q)}${allAnsHTML(q)}<div class="next"><button class="pri" id="nx">${r.i<r.ids.length-1?"السؤال التالي":"اعرض النتيجة"}</button></div>`;
+ r.i++;setBar($("pLabel").innerHTML,dotsHTML(r.ids.length,r.i),r.res.reduce((s,x)=>s+x.pts,0));
+ const nx=$("nx");nx.focus({preventScroll:true});nx.onclick=()=>r.i<r.ids.length?seqAsk():seqEnd()}
+function seqEnd(){const r=RUN,total=r.res.reduce((s,x)=>s+x.pts,0);
+ if(r.mode==="daily"||r.mode==="arch")S.set("day_"+r.day,{t:total,res:r.res,dp:DEPTH});
+ finish({mode:r.mode==="arch"?"daily":r.mode,title:r.mode==="daily"?`انتهت غوصة اليوم #${ar(r.day)}`:r.mode==="arch"?`غوصة الأرشيف #${ar(r.day)}`:MODEINFO[r.mode],total,max:r.ids.length*100,res:r.res,share:shareTxt(r.mode==="arch"?"daily":r.mode,total,r.res,r.day),again:r.mode==="daily"||r.mode==="arch"?null:()=>startMode(r.mode)})}
+function shareTxt(mode,total,res,day){const em=res?res.map(r=>r.p==null?"⬛":r.p>=15?"⚪":r.p>=5?"🐚":r.p>=1.5?"🪸":r.p>=0.4?"🦪":"🖤").join(""):"";
+ return`دانة 🦪 ${mode==="daily"?"#"+ar(day):MODEINFO[mode]}\n${em}${em?"\n":""}${ar(total)} نقطة · عمق ${ar(Math.round(DEPTH))} م (${zoneOf(DEPTH).name})`}
+
+// الغوص اللانهائي
+function startEndless(){RUN={mode:"endless",order:shuffled(rnd(1e9)),i:0,tanks:3,res:[]};beginDive(endAsk)}
+const tanksHTML=n=>`<span class="tanks" aria-label="${ar(n)} أسطوانات">${[0,1,2].map(k=>`<i class="${k<n?"full":""}"></i>`).join("")}</span>`;
+function endAsk(){const r=RUN,q=QS[r.order[r.i%r.order.length]];setBar("الغوص اللانهائي",tanksHTML(r.tanks),r.res.reduce((s,x)=>s+x.pts,0));
+ askCard({q,head:`السؤال ${ar(r.i+1)}`,...timed(20),onAnswer:raw=>{const m=raw?match(q,raw):null,p=score(q,m,"rare");r.res.push({qi:r.order[r.i%r.order.length],raw,name:m&&m.name,p:m?m.p:null,pts:p});let note="";
+  if(!m){r.tanks--;note=`<p class="flash no">خسرت أسطوانة أكسجين!</p>`;sfx("bad");buddyFx("sad")}else{addDepth(p);buddyFx("joy");if(m.p<1.5&&r.tanks<3){r.tanks++;note=`<p class="flash ok">إجابة نادرة! استعدت أسطوانة أكسجين</p>`;sfx("pearl")}else sfx("ok")}
+  r.i++;setBar("الغوص اللانهائي",tanksHTML(r.tanks),r.res.reduce((s,x)=>s+x.pts,0));const maxp=q.a[0].p;
+  $("card").innerHTML=`<div class="cat">${esc(q.c)} · ${esc(q.q)}</div>${soloVerdict(q,raw,m,p,"rare")}${note}<div class="cols"><div><h4>الأكثر شيوعًا</h4>${rowsHTML(q.a.slice(0,5),maxp,m&&m.name)}</div><div><h4>الأندر</h4>${rowsHTML(q.a.slice(-4).reverse(),maxp,m&&m.name)}</div></div>${factHTML(q)}<div class="next"><button class="pri" id="nx">${r.tanks>0?"واصل الغوص":"اعرض النتيجة"}</button></div>`;
+  const nx=$("nx");nx.focus({preventScroll:true});nx.onclick=()=>r.tanks>0?endAsk():finish({mode:"endless",title:"نفد الأكسجين!",total:r.res.reduce((s,x)=>s+x.pts,0),res:r.res,sub:`أجبت عن ${ar(r.res.length)} سؤالًا`,share:shareTxt("endless",r.res.reduce((s,x)=>s+x.pts,0)),again:startEndless})}})}
+
+// سباق الأكسجين
+function startBlitz(){RUN={mode:"blitz",order:shuffled(rnd(1e9)),i:0,res:[],until:0};beginDive(()=>{RUN.until=performance.now()+90000;blitzAsk()})}
+function blitzAsk(){const r=RUN,q=QS[r.order[r.i%r.order.length]];const tot=r.res.reduce((s,x)=>s+x.pts,0);setBar("سباق الأكسجين",`${ar(r.res.filter(x=>x.name).length)} إجابة`,tot);
+ const c=askCard({q,head:"أجب بسرعة!",end:()=>r.until,span:()=>90000,btn:"أرسل",extra:`<div class="next" style="justify-content:space-between;align-items:center"><div class="flash" id="fl"></div><button class="sec" id="skip" type="button">تخطَّ السؤال</button></div>`,hint:"الإجابة الخاطئة تكلّفك ٣ ثوانٍ، والتخطي مجاني.",
+  onSubmit:(raw,inp)=>{if(!raw)return;const m=match(q,raw);if(m){const p=score(q,m,"rare");r.res.push({qi:r.order[r.i%r.order.length],raw,name:m.name,p:m.p,pts:p});addDepth(p);sfx(m.p<1.5?"pearl":"ok");r.i++;blitzAsk();const f=$("fl");f.className="flash ok";f.textContent=`+${ar(p)} ${m.name}`}else{r.until-=3000;sfx("bad");shake($("af"));const f=$("fl");f.className="flash no";f.textContent="ليست مقبولة −٣ ث";inp.select()}},
+  onTimeout:()=>{const total=r.res.reduce((s,x)=>s+x.pts,0);finish({mode:"blitz",title:"انتهى الأكسجين!",total,res:r.res,sub:`${ar(r.res.length)} إجابة صحيحة في ٩٠ ثانية`,share:shareTxt("blitz",total),again:startBlitz})}});
+ $("skip").onclick=()=>{r.i++;sfx("pop");blitzAsk()}}
+
+// شبكة الصياد
+function startNet(){const qi=rnd(QS.length);RUN={mode:"net",qi,caught:[],until:0};beginDive(()=>{RUN.until=performance.now()+60000;netAsk()})}
+function netAsk(){const r=RUN,q=QS[r.qi];const tot=()=>r.caught.reduce((s,x)=>s+x.pts,0);setBar("شبكة الصياد",`${ar(r.caught.length)} صيدة`,0);
+ askCard({q,head:"اصطد أكبر عدد ممكن",end:()=>r.until,span:()=>60000,btn:"اصطد",extra:`<div class="flash" id="fl"></div><div class="caught" id="ct"></div>`,hint:"اكتب إجابة واضغط Enter، ثم التالية مباشرة. كل إجابة صحيحة مختلفة تُحسب.",
+  onSubmit:(raw,inp)=>{if(!raw)return;const m=match(q,raw),f=$("fl");inp.value="";
+   if(!m){sfx("bad");shake($("af"));f.className="flash no";f.textContent=`«${raw}» ليست ضمن القائمة`;return}
+   if(r.caught.some(c=>c.name===m.name)){f.className="flash no";f.textContent=`اصطدت «${m.name}» من قبل`;return}
+   const p=pts(m.p);r.caught.push({name:m.name,p:m.p,pts:p});addDepth(p);sfx(m.p<1.5?"pearl":"pop");f.className="flash ok";f.textContent=`+${ar(p)}`;
+   $("ct").insertAdjacentHTML("beforeend",`<span>${esc(m.name)}<em>+${ar(p)}</em></span>`);setBar("شبكة الصياد",`${ar(r.caught.length)} صيدة`,tot())},
+  onTimeout:()=>{const total=tot(),got=new Set(r.caught.map(c=>c.name));const missed=q.a.filter(a=>!got.has(a.name)).slice(-8).reverse();
+   finish({mode:"net",title:"سُحبت الشبكة!",total,sub:`اصطدت ${ar(r.caught.length)} من ${ar(q.a.length)} إجابة في «${esc(q.q)}»`,net:{caught:r.caught,missed,q},share:shareTxt("net",total),again:startNet})}})}
+
+// ================= النهاية والإحصاءات =================
+function finish(o){stopAll();sfx("win");const hist=S.get("hist",[]);hist.unshift({d:dKey(),m:o.mode,t:o.total,dp:Math.round(DEPTH)});S.set("hist",hist.slice(0,100));
+ const before=S.get("totm",0),after=before+Math.round(DEPTH);S.set("totm",after);S.set("maxd",Math.max(S.get("maxd",0),Math.round(DEPTH)));
+ const nu=SKINS.filter(s=>s.need>before&&s.need<=after);if(nu.length)later(()=>toast(art(nu[0].id),`<b>كائن جديد انضم إليك:</b> ${esc(nu[0].name)}<br><span class="muted" style="font-size:14px">اختره من صفحة «الكائنات».</span>`),2200);
+ let body="";
+ if(o.res&&o.res.length&&o.mode!=="blitz"&&o.mode!=="endless")body+=`<div class="pearls">${o.res.map(r=>`<div>${pearlSVG(r.p)}<div>${r.p==null?"لا شيء":esc(tier(r.p)[1])}</div></div>`).join("")}</div>`;
+ if(o.res&&o.res.length)body+=`<div class="endt">${o.res.map(r=>`<div class="row"><b>${esc(QS[r.qi].q.replace(/^اذكر /,""))}</b><span>${r.name?esc(r.name):`<span style="color:var(--coral)">${r.raw?esc(r.raw):"—"}</span>`}</span><em>+${ar(r.pts)}</em></div>`).join("")}</div>`;
+ if(o.net)body+=`<div class="endt"><h4>صيدك</h4><div class="caught">${o.net.caught.map(c=>`<span>${esc(c.name)}<em>+${ar(c.pts)}</em></span>`).join("")||'<span class="muted">لا شيء</span>'}</div><h4 style="margin-top:16px">لآلئ فاتتك</h4><div class="allans">${o.net.missed.map(a=>`<span>${esc(a.name)}<em>${pct(a.p)}</em></span>`).join("")}</div></div>`;
+ $("endBox").innerHTML=`<h2>${esc(o.title)}</h2><div class="total">${ar(o.total)}</div><div class="sub">نقطة${o.max?` من ${ar(o.max)}`:""} · بلغت عمق ${ar(Math.round(DEPTH))} م في ${zoneOf(DEPTH).name}${o.sub?`<br>${o.sub}`:""}</div><div class="fact" style="text-align:start"><b>${zoneOf(DEPTH).name}:</b> ${zoneOf(DEPTH).fact}</div>${body}<pre class="share" id="stx"></pre><div class="btns"><button class="pri" id="eCopy">انسخ النتيجة للمشاركة</button>${o.again?`<button class="sec" id="eAgain">العب مجددًا</button>`:""}<button class="sec" id="eHome">الرئيسية</button></div>`;
+ $("stx").textContent=o.share;$("eCopy").onclick=e=>copy(o.share+"\n"+pageURL(),e.currentTarget);if(o.again)$("eAgain").onclick=o.again;$("eHome").onclick=home;show("end")}
+const pageURL=()=>location.href.split("#")[0];
+async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);btn.textContent="تم النسخ ✓"}catch(e){btn.textContent="انسخ النص يدويًا"}}
+function stats(){const h=S.get("hist",[]);const days=new Set(h.filter(x=>x.m==="daily").map(x=>x.d));let streak=0;const d=new Date();for(let k=0;k<500;k++){if(days.has(dKey(d)))streak++;else if(k>0)break;d.setDate(d.getDate()-1)}
+ $("statsBox").innerHTML=[[h.length,"غوصة"],[streak,"أيام متتالية"],[h.reduce((m,x)=>Math.max(m,x.t),0),"أفضل نتيجة"],[S.get("maxd",0),"أعمق نقطة (م)"],[S.get("totm",0),"مجموع الأمتار"],[S.get("col",[]).length,`كائن من ${ar(CREATURES.length)}`],[(()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith("dana_day_")).length}catch(e){return 0}})(),"غوصة يومية"],[h.filter(x=>x.m==="party"||x.m==="local").length,"مباراة جماعية"]].map(([v,l])=>`<div><b>${ar(v)}</b><span>${l}</span></div>`).join("");
+ $("histBox").innerHTML=h.length?h.slice(0,15).map(x=>`<div class="row" style="grid-template-columns:100px minmax(0,1fr) 70px"><em>${esc(x.d)}</em><div class="bx"><i style="width:${Math.min(100,x.dp/110)}%"></i><span>${esc(MODEINFO[x.m]||({party:"مع الأصدقاء",local:"حفلة على جهاز واحد"})[x.m]||"")} · ${ar(x.dp)} م</span></div><em>${ar(x.t)}</em></div>`).join(""):`<p class="muted">لم تغص بعد. ابدأ بغوصة اليوم!</p>`;show("stats")}
+function coll(){const tot=S.get("totm",0),cur=S.get("skin","turtle"),col=S.get("col",[]);$("totM").textContent=ar(tot);
+ $("skins").innerHTML=SKINS.map(s=>{const ok=tot>=s.need;return`<button class="skin" data-s="${s.id}" aria-pressed="${s.id===cur}" ${ok?"":"disabled"}>${ok?art(s.id):`<div style="filter:brightness(0) opacity(.35)">${art(s.id)}</div>`}<b>${esc(s.name)}</b><small>${ok?(s.id===cur?"يغوص معك الآن":"اضغط لاختياره"):`يُفتح عند ${ar(s.need)} م`}</small></button>`}).join("");
+ $("skins").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.set("skin",b.dataset.s);setSkinArt();sfx("pop");coll()});
+ $("coll").innerHTML=CREATURES.map(c=>{const ok=col.includes(c.id);return`<div class="${ok?"":"lock"}">${art(c.id)}<b>${ok?esc(c.name):"؟؟؟"}</b><small>${ar(c.m)} م · ${zoneOf(c.m).name}</small><p>${ok?esc(c.fact):"اغُص إلى هذا العمق لتكتشفه."}</p></div>`}).join("");show("coll",{keep:VIEW==="coll"})}
+function archive(){const n=dayNum();let h="";for(let d=n;d>=1;d--){const r=S.get("day_"+d,null);h+=`<button class="${r?"done":""}" data-d="${d}"><b>#${ar(d)}</b><small>${r?ar(r.t)+" نقطة":d===n?"اليوم":"لم تُلعب"}</small></button>`}
+ $("archBox").innerHTML=h;$("archBox").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const d=+b.dataset.d,r=S.get("day_"+d,null);if(r)showDay(d,r);else startSeq(d===n?"daily":"arch",pick(daySeed(d),7),{day:d})});show("arch")}
+function showDay(d,r){DEPTH=r.dp||r.t*10;finish0(d,r)}
+function finish0(d,r){$("endBox").innerHTML=`<h2>غوصة #${ar(d)}</h2><div class="total">${ar(r.t)}</div><div class="sub">لعبت هذه الغوصة من قبل · عمق ${ar(Math.round(DEPTH))} م</div><div class="pearls">${r.res.map(x=>`<div>${pearlSVG(x.p)}<div>${x.p==null?"لا شيء":esc(tier(x.p)[1])}</div></div>`).join("")}</div><div class="endt">${r.res.map(x=>`<div class="row"><b>${esc(QS[x.qi]?QS[x.qi].q.replace(/^اذكر /,""):"")}</b><span>${x.name?esc(x.name):"—"}</span><em>+${ar(x.pts)}</em></div>`).join("")}</div><pre class="share" id="stx"></pre><div class="btns"><button class="pri" id="eCopy">انسخ النتيجة</button><button class="sec" id="eFree">جرّب الغوص الحر</button><button class="sec" id="eHome">الرئيسية</button></div>`;
+ const t=shareTxt("daily",r.t,r.res,d);$("stx").textContent=t;$("eCopy").onclick=e=>copy(t+"\n"+pageURL(),e.currentTarget);$("eFree").onclick=()=>startMode("free");$("eHome").onclick=home;show("end")}
+
+// ================= اللعب الجماعي: مشترك =================
+const myName=()=>S.get("name","")||"غواص";
+function groupScore(q,raws,kind){const ms=raws.map(r=>r?match(q,r):null),cnt={},n=raws.filter(r=>r!=null).length;ms.forEach(m=>{if(m)cnt[m.name]=(cnt[m.name]||0)+1});
+ return ms.map(m=>{if(!m)return{m:null,base:0,bonus:0,tot:0,dup:0};const base=score(q,m,kind),c=cnt[m.name];const bonus=kind==="common"?(c-1)*10:(c===1&&n>1?25:0);return{m,base,bonus,tot:base+bonus,dup:c}})}
+function grpHTML(q,ents,kind){const res=groupScore(q,ents.map(e=>e.raw),kind);
+ return`<div class="grp">${ents.map((e,k)=>{const r=res[k];return`<div class="row" style="${e.me?"background:rgba(255,210,122,.1);border-radius:10px;padding:4px 6px":""}"><b>${art(e.sk)}${esc(e.n)}</b><span>${r.m?esc(r.m.name)+` <span class="chip">${pct(r.m.p)}</span>`:`<span style="color:var(--coral)">${e.raw?esc(e.raw):"لم يُجب"}</span>`}${r.bonus?`<span class="tag2">${kind==="common"?"توافق":"فريدة"} +${ar(r.bonus)}</span>`:""}${r.m&&r.dup>1&&kind!=="common"?`<span class="tag2 dup">قالها ${ar(r.dup)}</span>`:""}</span><em>+${ar(r.tot)}</em></div>`}).join("")}</div>`}
+function boardHTML(list){return`<div class="board">${list.map((p,i)=>`<div class="row"><span class="rk">${ar(i+1)}</span><div class="bx"><i style="width:${list[0].t?p.t/list[0].t*100:0}%"></i><span>${esc(p.n)}${p.me?" (أنت)":""}</span></div><em>${ar(p.t)}</em></div>`).join("")}</div>`}
+function podiumHTML(list){const top=list.slice(0,3),order=[1,0,2].filter(i=>top[i]);const hgt=[120,86,60];return`<div class="podium">${order.map(i=>`<div>${art(top[i].sk)}<div class="nm">${esc(top[i].n)}</div><div class="st" style="height:${hgt[i]}px">${ar(i+1)}</div></div>`).join("")}</div>`}
+function segHTML(label,key,vals,cur,fmt){return`<div class="seg"><span>${label}</span>${vals.map(v=>`<button type="button" data-k="${key}" data-v="${v}" aria-pressed="${v===cur}">${fmt(v)}</button>`).join("")}</div>`}
+const KINDS={rare:"نادرة (الأندر يربح)",common:"مع التيار (الأشيع يربح)"};
+function optsHTML(c){return`<div class="opts">${segHTML("عدد الأسئلة","n",[5,7,10],c.n,ar)}${segHTML("الوقت","dur",[15,25,40],c.dur,v=>ar(v)+" ث")}${segHTML("طريقة الفوز","kind",["rare","common"],c.kind,v=>KINDS[v])}</div>`}
+function bindOpts(box,c,re){box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;c[k]=k==="kind"?b.dataset.v:+b.dataset.v;S.set("pcfg",c);re()})}
+
+// ================= اللعب الجماعي عبر الشبكة =================
+const NET={pid:rid(),code:null,me:null,src:{bc:new Map(),room:[],tr:[]},kind:"",err:"",lastG:null};
+const inClaude=typeof window.claude?.use==="function";
+const roomP=inClaude?Promise.resolve().then(()=>window.claude.use("room")).catch(()=>null):Promise.resolve(null);
+const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+function bcSend(extra){try{NET.bc&&NET.bc.postMessage({...NET.me,...extra})}catch(e){}}
+function roster(){const m=new Map();const add=s=>{if(s&&s.pid&&s.pid!==NET.pid){const o=m.get(s.pid);if(!o||(s.ts||0)>=(o.ts||0))m.set(s.pid,s)}};
+ NET.src.bc.forEach(add);NET.src.room.forEach(add);NET.src.tr.forEach(add);return[{...NET.me,me:true},...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
+const effHost=ps=>ps.find(p=>p.host)||ps[0];
+async function netJoin(code,asHost){await netLeave();NET.code=code;NET.err="";NET.kind="جهاز واحد (تبويبات المتصفح)";NET.lastG=null;NET.waiting=false;
+ NET.me={pid:NET.pid,n:myName(),sk:S.get("skin","turtle"),host:!!asHost,j:Date.now(),ts:Date.now(),g:null,an:null};
+ try{history.replaceState(null,"","#room-"+code)}catch(e){}
+ try{NET.bc=new BroadcastChannel("dana-"+code);NET.bc.onmessage=e=>{const d=e.data;if(!d||!d.pid||d.pid===NET.pid)return;if(d.bye)NET.src.bc.delete(d.pid);else NET.src.bc.set(d.pid,{...d,_t:Date.now()});if(d.hello)bcSend();onNet()};
+  bcSend({hello:1});NET.bcT=setInterval(()=>{bcSend();const now=Date.now();let ch=false;for(const[k,v]of NET.src.bc)if(now-v._t>8000){NET.src.bc.delete(k);ch=true}if(ch)onNet()},2500)}catch(e){}
+ renderLobby();const myCode=code;
+ if(inClaude){const room=await wait(roomP,9000);if(NET.code!==myCode)return;
+  if(room){try{const nr=await room.join("dana-"+code);if(NET.code!==myCode){nr.leave();return}NET.nr=nr;NET.kind="عبر Claude (مباشر)";
+    nr.onPeers(ch=>{NET.src.room=ch.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.s).map(p=>p.presence.s);onNet()},()=>{NET.err="انقطع الاتصال بالغرفة.";renderLobby()});
+    nr.presence({s:NET.me}).catch(()=>{})}catch(e){NET.err="تعذّر الانضمام إلى الغرفة عبر Claude. يمكن للاعبين على هذا الجهاز فقط الانضمام."}}
+  else NET.err="اللعب عبر الإنترنت لا يعمل في هذا العرض. انشر اللعبة على موقعك، أو جرّب «حفلة على جهاز واحد»."}
+ else{try{const mod=await wait(import("https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm"),12000);if(NET.code!==myCode)return;if(!mod)throw 0;
+   const r=mod.joinRoom({appId:"dana-arabic-trivia-game",identity:"none"},"dana-"+code);NET.tr=r;const us=r.makeUserState("p",null);NET.us=us;
+   us.onChange(()=>{NET.src.tr=Object.values(us.getAll()).filter(x=>x&&x.pid&&x.pid!==NET.pid);onNet()});us.set({...NET.me}).catch(()=>{});NET.kind="عبر الإنترنت (اتصال مباشر بين الأجهزة)"}
+  catch(e){NET.err="تعذّر الاتصال بالإنترنت للعب الجماعي. يعمل الآن بين تبويبات هذا المتصفح فقط."}}
+ renderLobby()}
+function netSet(patch){if(!NET.me)return;Object.assign(NET.me,patch,{ts:Date.now()});bcSend();if(NET.nr)NET.nr.presence({s:NET.me}).catch(()=>{});if(NET.us)NET.us.set({...NET.me}).catch(()=>{});onNet()}
+async function netLeave(){if(!NET.code)return;bcSend({bye:1});clearInterval(NET.bcT);try{NET.bc&&NET.bc.close()}catch(e){}NET.bc=null;try{NET.nr&&NET.nr.leave()}catch(e){}NET.nr=null;try{NET.tr&&NET.tr.leave()}catch(e){}NET.tr=null;NET.us=null;
+ NET.src={bc:new Map(),room:[],tr:[]};NET.code=null;NET.me=null;if(PARTY&&PARTY.kind==="online")PARTY=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+
+let PARTY=null;
+function onNet(){if(!NET.code)return;const ps=roster(),host=effHost(ps);
+ if(VIEW==="friends")renderLobby();
+ if(PARTY&&PARTY.kind==="online"){if(PARTY.phase==="wait")onWait();if(PARTY.phase==="reveal")drawReveal()}
+ const g=host&&host.g;
+ if(g&&!g.done&&g.id!==NET.lastG&&(!PARTY||PARTY.phase==="final")){NET.lastG=g.id;
+  if((g.q||0)>0&&!(host.me)){NET.waiting=true;if(VIEW==="friends")renderLobby();return}
+  NET.waiting=false;startOnline(g)}}
+function renderLobby(){const box=$("frBox");
+ if(!NET.code){const c=S.get("pcfg",{n:7,dur:25,kind:"rare"});
+  box.innerHTML=`<label for="nm"><h4>اسمك في اللعبة</h4></label><input type="text" id="nm" maxlength="18" value="${esc(S.get("name",""))}" placeholder="مثلًا: أحمد"><div class="two" style="margin-top:18px"><div><h4>أنشئ غرفة جديدة</h4><p class="muted" style="font-size:15px;margin:0 0 10px">ستحصل على رمز من ٦ أرقام ترسله لأصدقائك.</p><button class="pri" id="mk" style="width:100%">أنشئ غرفة</button></div><div><h4>انضم إلى غرفة</h4><form id="jf" class="ansf"><input inputmode="numeric" id="jc" maxlength="6" placeholder="الرمز" aria-label="رمز الغرفة" style="direction:ltr;text-align:center;letter-spacing:.2em"><button class="sec">انضم</button></form></div></div><p class="status">يتصل اللاعبون مباشرة عبر الإنترنت حين تُنشر اللعبة على موقع، ويعمل اللعب الجماعي داخل Claude لمن شاركت معهم الصفحة. لا أحد على الإنترنت؟ جرّب «حفلة على جهاز واحد».</p><div class="btns"><button class="ghost" id="toLocal">حفلة على جهاز واحد</button></div>`;
+  const saveName=()=>{const v=$("nm").value.trim().slice(0,18);S.set("name",v)};
+  $("mk").onclick=()=>{saveName();if(!S.get("name","")){shake($("nm"));$("nm").focus();return}netJoin(String(100000+rnd(900000)),true)};
+  $("jf").onsubmit=e=>{e.preventDefault();saveName();const v=$("jc").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(!S.get("name","")){shake($("nm"));$("nm").focus();return}if(v.length!==6){shake($("jf"));return}netJoin(v,false)};
+  $("toLocal").onclick=localSetup;if(NET.pending){$("jc").value=NET.pending;NET.pending=null}return}
+ const ps=roster(),host=effHost(ps),amHost=host.pid===NET.pid,c=NET.cfg||(NET.cfg=S.get("pcfg",{n:7,dur:25,kind:"rare"}));
+ const focused=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:null;
+ box.innerHTML=`<p class="muted" style="text-align:center;margin:0">رمز الغرفة</p><div class="code">${esc(NET.code)}</div><div class="btns" style="margin-top:6px"><button class="sec" id="inv">انسخ دعوة الأصدقاء</button></div>
+ <h4 style="margin-top:20px">الغواصون في الغرفة (${ar(ps.length)})</h4><div class="plist">${ps.map(p=>`<div>${art(p.sk)}<b>${esc(p.n)}</b>${p.me?' <span class="chip">أنت</span>':""}<small>${p.pid===host.pid?"المضيف":""}</small></div>`).join("")}</div>
+ ${NET.waiting?`<p class="fact">هناك جولة جارية الآن. ستنضم تلقائيًا إلى الجولة التالية.</p>`:""}
+ ${amHost?`${optsHTML(c)}<button class="pri" id="st" style="width:100%">ابدأ الجولة${ps.length<2?" (حتى لو كنت وحدك)":""}</button>`:`<p class="fact">بانتظار المضيف «${esc(host.n)}» ليبدأ الجولة…</p>`}
+ <p class="status">الاتصال: ${esc(NET.kind)}</p>${NET.err?`<p class="status bad">${esc(NET.err)}</p>`:""}<div class="btns"><button class="ghost" id="lv">غادر الغرفة</button></div>`;
+ $("inv").onclick=e=>copy(`انضم إليّ في لعبة «دانة» 🦪\nرمز الغرفة: ${NET.code}\n${pageURL()}#room-${NET.code}`,e.currentTarget);
+ $("lv").onclick=async()=>{await netLeave();renderLobby()};
+ if(amHost){bindOpts(box,c,renderLobby);$("st").onclick=()=>{S.set("pcfg",c);netSet({g:{id:rid(),seed:rnd(1e9),n:c.n,dur:c.dur,kind:c.kind,q:0}})}}
+ if(focused&&$(focused))$(focused).focus()}
+function partEnts(i){const g=PARTY.g;return roster().filter(p=>p.an&&p.an.gid===g.id).map(p=>({n:p.n,sk:p.sk,me:!!p.me,raw:p.an.a&&typeof p.an.a[i]==="string"?p.an.a[i]:null,a:p.an.a||[]}))}
+function partTotals(upto){const g=PARTY.g,ents=roster().filter(p=>p.an&&p.an.gid===g.id),tot=ents.map(()=>0);
+ for(let i=0;i<=upto;i++){const q=QS[PARTY.ids[i]];const res=groupScore(q,ents.map(p=>p.an.a&&typeof p.an.a[i]==="string"?p.an.a[i]:null),g.kind);res.forEach((r,k)=>tot[k]+=r.tot)}
+ return ents.map((p,k)=>({n:p.n,sk:p.sk,me:!!p.me,t:tot[k]})).sort((a,b)=>b.t-a.t)}
+function startOnline(g){stopAll();PARTY={kind:"online",g,ids:pick(g.seed,g.n),i:0,phase:"count"};netSet({an:{gid:g.id,a:[]}});
+ beginDive(()=>onlineAsk(0))}
+function onlineAsk(i){const P=PARTY;if(!P||P.kind!=="online")return;P.i=i;P.phase="ask";const q=QS[P.ids[i]],g=P.g;
+ if(effHost(roster()).pid===NET.pid)netSet({g:{...g,q:i}});
+ const me=partTotals(Math.max(0,i-1)).find(p=>p.me);setBar(`غرفة ${esc(NET.code)}`,dotsHTML(g.n,i),i?(me?me.t:0):0);
+ P.qEnd=performance.now()+g.dur*1000;
+ askCard({q,head:`السؤال ${ar(i+1)} من ${ar(g.n)}`,...timed(g.dur),hint:g.kind==="common"?"قل ما سيقوله أغلب الناس. ومن يتفق معك من أصدقائك يمنحك مكافأة.":"إجابة لم يقلها أحد من أصدقائك = مكافأة ٢٥ نقطة.",
+  onAnswer:raw=>{const a=[...(NET.me.an&&NET.me.an.gid===g.id?NET.me.an.a:[])];a[i]=raw;P.phase="wait";netSet({an:{gid:g.id,a}});sfx("pop");onWait();later(()=>goReveal(i),Math.max(0,P.qEnd-performance.now())+2500)}})}
+function onWait(){const P=PARTY,i=P.i,ents=partEnts(i),left=ents.filter(e=>e.raw==null);
+ if(!left.length){goReveal(i);return}
+ $("card").innerHTML=`<div class="cat">${esc(QS[P.ids[i]].q)}</div><h2 style="font-size:34px;margin:10px 0">تم إرسال إجابتك</h2><p class="muted">بانتظار: ${left.map(e=>esc(e.n)).join("، ")}</p><div class="plist">${ents.map(e=>`<div>${art(e.sk)}<b>${esc(e.n)}</b><small>${e.raw!=null?"أجاب ✓":"يفكّر…"}</small></div>`).join("")}</div>`}
+function goReveal(i){const P=PARTY;if(!P||P.kind!=="online"||P.i!==i||P.phase==="reveal"||P.phase==="final")return;stopTick();P.phase="reveal";
+ const r=groupScore(QS[P.ids[i]],partEnts(i).map(e=>e.raw),P.g.kind)[partEnts(i).findIndex(e=>e.me)];if(r&&r.tot){addDepth(r.tot);sfx(r.m.p<1.5?"pearl":"ok");buddyFx("joy")}else{sfx("bad");buddyFx("sad")}
+ P.revEnd=performance.now()+10000;drawReveal();later(()=>{if(PARTY===P)i+1<P.g.n?onlineAsk(i+1):onlineFinal()},10000)}
+function drawReveal(){const P=PARTY,i=P.i,q=QS[P.ids[i]],tot=partTotals(i),me=tot.find(p=>p.me);setBar(`غرفة ${esc(NET.code)}`,dotsHTML(P.g.n,i+1),me?me.t:0);
+ $("card").innerHTML=`<div class="cat">${esc(q.c)} · السؤال ${ar(i+1)} من ${ar(P.g.n)}</div><h2 style="font-size:34px;margin:6px 0 14px">${esc(q.q)}</h2>${grpHTML(q,partEnts(i),P.g.kind)}<div class="cols" style="margin-top:18px"><div><h4>الترتيب</h4>${boardHTML(tot)}</div><div><h4>${P.g.kind==="common"?"الأكثر شيوعًا":"أندر الإجابات"}</h4>${rowsHTML(P.g.kind==="common"?q.a.slice(0,5):q.a.slice(-5).reverse(),q.a[0].p)}</div></div>${factHTML(q)}<div class="timer" style="margin-top:16px"><i id="rb"></i></div><p class="muted" style="font-size:14px;margin:0">${i+1<P.g.n?"السؤال التالي بعد لحظات…":"النتيجة النهائية بعد لحظات…"}</p>`;
+ const rb=$("rb");const step=()=>{if(!rb.isConnected)return;rb.style.transform=`scaleX(${Math.max(0,(P.revEnd-performance.now())/10000)})`;requestAnimationFrame(step)};step()}
+function onlineFinal(){const P=PARTY;P.phase="final";const tot=partTotals(P.g.n-1),me=tot.find(p=>p.me),rank=tot.indexOf(me)+1;
+ const hist=S.get("hist",[]);hist.unshift({d:dKey(),m:"party",t:me?me.t:0,dp:Math.round(DEPTH)});S.set("hist",hist.slice(0,100));S.set("totm",S.get("totm",0)+Math.round(DEPTH));S.set("maxd",Math.max(S.get("maxd",0),Math.round(DEPTH)));sfx("win");
+ $("endBox").innerHTML=`<h2>${rank===1?"أنت بطل الأعماق!":"انتهت الجولة"}</h2>${podiumHTML(tot)}<div class="endt">${boardHTML(tot)}</div><div class="btns"><button class="pri" id="bk">العودة إلى الغرفة</button></div>`;
+ $("bk").onclick=()=>{show("friends");renderLobby()};show("end")}
+
+// ================= حفلة على جهاز واحد =================
+let LP=null;
+function localSetup(){stopAll();const c=S.get("lcfg",{n:5,dur:25,kind:"rare"}),names=S.get("lnames",["",""]);
+ const draw=()=>{$("locBox").innerHTML=`<p class="muted" style="margin-top:0">يتناوب اللاعبون على الجهاز نفسه؛ كل لاعب يجيب وحده ثم يمرّر الجهاز. في الكشف تظهر إجابات الجميع، ومن يتفرّد بإجابة يحصل على مكافأة.</p><h4>اللاعبون</h4><div class="names">${names.map((n,i)=>`<div><input type="text" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="اسم اللاعب ${ar(i+1)}" aria-label="اسم اللاعب ${ar(i+1)}">${names.length>2?`<button class="sec" data-del="${i}" aria-label="احذف">✕</button>`:""}</div>`).join("")}</div>${names.length<8?`<button class="ghost" id="addP">+ أضف لاعبًا</button>`:""}${optsHTML(c)}<button class="pri" id="lgo" style="width:100%">ابدأ الحفلة</button>`;
+  $("locBox").querySelectorAll("[data-i]").forEach(i=>i.oninput=()=>{names[+i.dataset.i]=i.value;S.set("lnames",names)});
+  $("locBox").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{names.splice(+b.dataset.del,1);S.set("lnames",names);draw()});
+  if($("addP"))$("addP").onclick=()=>{names.push("");draw();$("locBox").querySelector(`[data-i="${names.length-1}"]`).focus()};
+  bindOpts($("locBox"),c,draw);S.set("lcfg",c);
+  $("lgo").onclick=()=>{const ps=names.map((n,i)=>(n.trim()||"لاعب "+ar(i+1)).slice(0,18));const sk=SKINS.map(s=>s.id);LP={ps:ps.map((n,i)=>({n,sk:sk[i%sk.length]})),c:{...c},ids:pick(rnd(1e9),c.n),i:0,t:0,ans:[]};beginDive(localTurn)}};
+ draw();show("local")}
+function localTurn(){const L=LP,p=L.ps[L.t],q=QS[L.ids[L.i]];setBar("حفلة على جهاز واحد",dotsHTML(L.c.n,L.i),0);$("pScore").textContent="—";
+ $("card").innerHTML=`<div class="handoff">${art(p.sk).replace("<svg",'<svg style="width:120px"')}<p class="muted">السؤال ${ar(L.i+1)} من ${ar(L.c.n)} · مرّر الجهاز إلى</p><h2>${esc(p.n)}</h2><button class="pri" id="rdy">أنا جاهز</button></div>`;
+ $("rdy").focus({preventScroll:true});$("rdy").onclick=()=>askCard({q,head:`دور ${esc(p.n)}`,...timed(L.c.dur),hint:L.c.kind==="common"?"قل ما سيقوله أغلب الناس.":"إجابة لم يقلها غيرك = مكافأة ٢٥ نقطة.",onAnswer:raw=>{(L.ans[L.i]=L.ans[L.i]||[])[L.t]=raw;sfx("pop");L.t++;if(L.t<L.ps.length)localTurn();else localReveal()}})}
+function localTotals(upto){const L=LP,tot=L.ps.map(()=>0);for(let i=0;i<=upto;i++)groupScore(QS[L.ids[i]],L.ans[i],L.c.kind).forEach((r,k)=>tot[k]+=r.tot);return L.ps.map((p,k)=>({...p,t:tot[k]})).sort((a,b)=>b.t-a.t)}
+function localReveal(){const L=LP,i=L.i,q=QS[L.ids[i]],tot=localTotals(i);sfx("ok");const best=Math.max(...groupScore(q,L.ans[i],L.c.kind).map(r=>r.tot));addDepth(best);
+ setBar("حفلة على جهاز واحد",dotsHTML(L.c.n,i+1),0);$("pScore").textContent="—";
+ $("card").innerHTML=`<div class="cat">${esc(q.c)} · السؤال ${ar(i+1)} من ${ar(L.c.n)}</div><h2 style="font-size:34px;margin:6px 0 14px">${esc(q.q)}</h2>${grpHTML(q,L.ps.map((p,k)=>({...p,raw:L.ans[i][k]})),L.c.kind)}<div class="cols" style="margin-top:18px"><div><h4>الترتيب</h4>${boardHTML(tot)}</div><div><h4>أندر الإجابات</h4>${rowsHTML(q.a.slice(-5).reverse(),q.a[0].p)}</div></div>${factHTML(q)}${allAnsHTML(q)}<div class="next"><button class="pri" id="nx">${i+1<L.c.n?"السؤال التالي":"النتيجة النهائية"}</button></div>`;
+ $("nx").onclick=()=>{L.i++;L.t=0;if(L.i<L.c.n)localTurn();else localFinal()}}
+function localFinal(){const tot=localTotals(LP.c.n-1);sfx("win");const hist=S.get("hist",[]);hist.unshift({d:dKey(),m:"local",t:tot[0].t,dp:Math.round(DEPTH)});S.set("hist",hist.slice(0,100));S.set("totm",S.get("totm",0)+Math.round(DEPTH));
+ $("endBox").innerHTML=`<h2>الفائز: ${esc(tot[0].n)}</h2>${podiumHTML(tot)}<div class="endt">${boardHTML(tot)}</div><div class="btns"><button class="pri" id="la">جولة جديدة</button><button class="sec" id="lh">الرئيسية</button></div>`;
+ $("la").onclick=localSetup;$("lh").onclick=home;show("end")}
+
+// ================= الرئيسية =================
+const IC={
+daily:`<svg viewBox="0 0 44 44" fill="none" stroke="#ffd27a" stroke-width="3"><rect x="6" y="9" width="32" height="29" rx="6"/><path d="M6 17h32M14 5v8M30 5v8"/><circle cx="22" cy="28" r="5" fill="#ffd27a"/></svg>`,
+friends:`<svg viewBox="0 0 44 44" fill="none" stroke="#ff9a7d" stroke-width="3"><circle cx="16" cy="15" r="6"/><circle cx="30" cy="17" r="5"/><path d="M4 36c1-8 7-11 12-11s11 3 12 11M26 26c5-1 12 1 14 9"/></svg>`,
+endless:`<svg viewBox="0 0 44 44" fill="none" stroke="#58d3e6" stroke-width="3"><path d="M8 22c0-7 8-7 14 0s14 7 14 0-8-7-14 0-14 7-14 0z"/></svg>`,
+blitz:`<svg viewBox="0 0 44 44" fill="none" stroke="#ffd27a" stroke-width="3"><circle cx="22" cy="25" r="14"/><path d="M22 25V16M17 5h10M34 12l3-3"/></svg>`,
+net:`<svg viewBox="0 0 44 44" fill="none" stroke="#a9cdd6" stroke-width="2.5"><path d="M6 8h32L30 38H14z"/><path d="M10 18h24M12 28h20M17 8l5 30M27 8l-5 30"/></svg>`,
+common:`<svg viewBox="0 0 44 44" fill="none" stroke="#58d3e6" stroke-width="3"><path d="M4 26q6-6 12 0t12 0 12 0M4 34q6-6 12 0t12 0 12 0M22 4v14M16 10l6-6 6 6"/></svg>`,
+local:`<svg viewBox="0 0 44 44" fill="none" stroke="#ff9a7d" stroke-width="3"><rect x="13" y="4" width="18" height="36" rx="4"/><path d="M19 34h6"/><circle cx="22" cy="18" r="4"/></svg>`,
+free:`<svg viewBox="0 0 44 44" fill="none" stroke="#a9cdd6" stroke-width="3"><circle cx="16" cy="28" r="7"/><circle cx="30" cy="14" r="5"/><circle cx="32" cy="32" r="3"/></svg>`,
+arch:`<svg viewBox="0 0 44 44" fill="none" stroke="#ffd27a" stroke-width="3"><path d="M6 14l16-8 16 8-16 8z"/><path d="M6 22l16 8 16-8M6 30l16 8 16-8"/></svg>`};
+const MODES=[
+ {id:"daily",n:"غوصة اليوم",d:"سبعة أسئلة جديدة كل يوم، يلعبها الجميع. شارك نتيجتك وقارنها بأصدقائك.",c:["٧ أسئلة","٢٥ ثانية"]},
+ {id:"friends",big:1,n:"مع الأصدقاء برمز غرفة",d:"أنشئ غرفة وأرسل الرمز لأصدقائك، فتجيبون على الأسئلة نفسها في الوقت نفسه وترون إجابات بعضكم. من يتفرّد بإجابة لم يقلها غيره يحصل على ٢٥ نقطة إضافية.",c:["مباشر","رمز من ٦ أرقام","حتى ١٢ لاعبًا"]},
+ {id:"endless",n:"الغوص اللانهائي",d:"أسئلة بلا نهاية ومعك ٣ أسطوانات أكسجين. الإجابة الخاطئة تستهلك واحدة، والإجابة النادرة تعيد ملء واحدة.",c:["٣ أسطوانات","٢٠ ثانية"]},
+ {id:"blitz",n:"سباق الأكسجين",d:"٩٠ ثانية لتجيب عن أكبر عدد من الأسئلة. التخطي مجاني، والإجابة الخاطئة تكلّفك ٣ ثوانٍ.",c:["٩٠ ثانية","سرعة"]},
+ {id:"net",n:"شبكة الصياد",d:"فئة واحدة و٦٠ ثانية: اصطد أكبر عدد من الإجابات الصحيحة المختلفة، ولكل واحدة نقاط ندرتها.",c:["فئة واحدة","٦٠ ثانية"]},
+ {id:"common",n:"مع التيار",d:"العكس تمامًا: قل ما يقوله الجميع. كلما كانت إجابتك أكثر شيوعًا ربحت أكثر.",c:["٧ أسئلة","٢٠ ثانية"]},
+ {id:"local",n:"حفلة على جهاز واحد",d:"من ٢ إلى ٨ لاعبين يتناوبون على هاتف واحد، ولا يرى أحد إجابة غيره حتى لحظة الكشف.",c:["بلا إنترنت","٢–٨ لاعبين"]},
+ {id:"free",n:"الغوص الحر",d:"سبعة أسئلة عشوائية متى شئت، بلا انتظار للغد.",c:["٧ أسئلة","٢٥ ثانية"]},
+ {id:"arch",n:"الأرشيف",d:"فاتتك غوصة؟ العب أي غوصة يومية سابقة.",c:["كل الأيام"]}];
+function startMode(id){stopAll();if(PARTY&&PARTY.kind!=="online")PARTY=null;
+ if(id==="daily"){const n=dayNum(),r=S.get("day_"+n,null);if(r)return showDay(n,r);return startSeq("daily",pick(daySeed(n),7),{day:n})}
+ if(id==="free")return startSeq("free",pick(rnd(1e9),7));
+ if(id==="common")return startSeq("common",pick(rnd(1e9),7),{kind:"common",dur:20});
+ if(id==="endless")return startEndless();if(id==="blitz")return startBlitz();if(id==="net")return startNet();
+ if(id==="friends"){show("friends");return renderLobby()}if(id==="local")return localSetup();if(id==="arch")return archive()}
+function home(){stopAll();if(PARTY&&PARTY.kind==="local")PARTY=null;const n=dayNum(),r=S.get("day_"+n,null);
+ $("dayNote").textContent=r?`لعبت غوصة اليوم #${ar(n)} وحصلت على ${ar(r.t)} نقطة. جرّب نمطًا آخر بالأسفل.`:`غوصة اليوم #${ar(n)} بانتظارك · ${ar(QS.length)} فئة في بنك الأسئلة`;
+ $("bDaily").textContent=r?"▼ اعرض نتيجة اليوم ▼":"▼ ابدأ غوصة اليوم ▼";show("home")}
+function initHome(){$("modes").innerHTML=MODES.map(m=>`<button class="mode${m.big?" big":""}" data-m="${m.id}">${IC[m.id]}<h3>${m.n}</h3><p>${m.d}</p><span class="chips">${m.c.map(x=>`<span class="chip">${x}</span>`).join("")}</span></button>`).join("");
+ $("modes").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sfx("pop");startMode(b.dataset.m)});
+ $("tiers").innerHTML=TIERS.map((t,i)=>{const p=[25,8,3,.8,.1][i];return`<div class="zone"><div style="display:flex;align-items:center;gap:10px"><div style="width:56px;flex:none">${pearlSVG(p)}</div><div><b>${t[1]}</b><span>${i===0?"١٥٪ فأكثر":i===4?"أقل من ٠٫٤٪":`${pct(t[0])} – ${pct(TIERS[i-1][0])}`}</span></div></div><p>إجابة ${t[2]}. مثال: ${p>=15?"«تفاح» حين يُسأل عن فاكهة":p>=5?"«عنب»":p>=1.5?"«رمان»":p>=.4?"«أفوكادو»":"«رامبوتان»"} · ${p>=15?"تقريبًا ٥–٥٥ نقطة":p>=5?"٥٥–٨٥ نقطة":p>=1.5?"٨٥–٩٥ نقطة":"٩٥–١٠٠ نقطة"}</p></div>`}).join("")+`<p class="muted" style="margin:6px 0 0">النقاط = ١٠٠ ناقص ثلاثة أضعاف نسبة من قالوا إجابتك (بحد أدنى ٥). الإجابة الخاطئة تأخذ صفرًا. نتسامح مع الهمزات والتاء المربوطة و«ال» التعريف وخطأ إملائي واحد.</p>`;
+ $("zonesList").innerHTML=ZONES.map((z,i)=>`<div class="zone" style="border-inline-start:6px solid ${z.col}"><div><b>${z.name}</b><span>${ar(z.from)} – ${ar(ZONES[i+1]?ZONES[i+1].from:11000)} م</span></div><p>${z.fact}</p></div>`).join("")}
+
+// ================= الربط =================
+$("goHome").onclick=async()=>{if(PARTY&&PARTY.kind==="online"&&PARTY.phase!=="final"){await netLeave()}home()};
+$("bDaily").onclick=()=>startMode("daily");$("bFriends").onclick=()=>startMode("friends");$("bArch").onclick=archive;
+$("bHow").onclick=()=>$("howSec").scrollIntoView({behavior:"smooth"});
+$("nColl").onclick=coll;$("nStats").onclick=stats;
+$("nSound").onclick=()=>{muted=!muted;S.set("mute",muted);soundBtn();sfx("pop")};
+let raf=0;addEventListener("scroll",()=>{if(VIEW!=="home"||raf)return;raf=requestAnimationFrame(()=>{raf=0;applyCam(false)})},{passive:true});
+addEventListener("resize",()=>applyCam(false));
+addEventListener("pagehide",()=>{if(NET.code)bcSend({bye:1})});
+buildWorld();gaugeTicks();snow();setSkinArt();soundBtn();initHome();home();
+const hashRoom=()=>{const hm=location.hash.match(/^#room-(\d{6})$/);if(hm&&hm[1]!==NET.code){NET.pending=hm[1];startMode("friends")}};hashRoom();addEventListener("hashchange",hashRoom);
+}
+
+</script>
+</body>
+</html>
