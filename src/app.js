@@ -323,7 +323,7 @@ function renderLobby(){const box=$("frBox");
   box.innerHTML=`<div class="lob"><div class="card"><div class="lobh"><h4>من سيغوص؟</h4><button class="lnk" id="lHow">كيف تلعب؟</button></div>
   <label for="nm" class="sr">اسمك في اللعبة</label><input type="text" id="nm" maxlength="18" value="${esc(S.get("name",""))}" placeholder="اسمك في اللعبة، مثلًا: لؤلؤ" autocomplete="off">
   <div class="skins mini" id="lSk">${SKINS.map(k=>{const ok=tot>=k.need;return`<button class="skin" data-s="${k.id}" aria-pressed="${k.id===cur}" ${ok?"":"disabled"} title="${esc(k.name)}">${ok?art(k.id):`<div style="filter:brightness(0) opacity(.35)">${art(k.id)}</div>`}<b>${esc(k.name.split(" ").pop())}</b><small>${ok?(k.id===cur?"معك":"\u00a0"):`${ar(k.need/1000)} ألف م`}</small></button>`}).join("")}</div>
-  <h4 style="margin-top:18px">العب الآن</h4><div class="seg sz">${Object.entries(SIZES).map(([k,v])=>`<button type="button" data-z="${k}" aria-pressed="${k===z}">${v.n}</button>`).join("")}</div><p class="muted szd">${SIZES[z].d}</p>
+  <h4 style="margin-top:18px">العب الآن</h4><div class="seg sz">${Object.entries(SIZES).map(([k,v])=>`<button type="button" data-z="${k}" aria-pressed="${k===z}">${v.n}</button>`).join("")}</div><p class="muted szd">${SIZES[z].d} في «لعب سريع». الغرفة الخاصة تتسع حتى ١٢ لاعبًا.</p>
   <div class="two"><button class="pri big2" id="qp">لعب سريع<small>غرفة عامة مع غواصين من كل مكان</small></button><button class="sec big2" id="mk">غرفة خاصة<small>برمز ترسله لأصدقائك</small></button></div>
   <h4 style="margin-top:18px">عندك رمز غرفة؟</h4><form id="jf" class="ansf"><input inputmode="numeric" id="jc" maxlength="6" placeholder="الرمز من ٦ أرقام" aria-label="رمز الغرفة" style="direction:ltr;text-align:center;letter-spacing:.2em"><button class="sec">انضم</button></form>
   ${PUB.msg?`<p class="status bad">${esc(PUB.msg)}</p>`:""}<p class="status">في الغرف العامة يرى الغرباء اسمك في اللعبة، فاختر اسمًا لا يكشف هويتك. لا إنترنت؟ جرّب <button class="lnk" id="toLocal">حفلة على جهاز واحد</button>.</p></div>
@@ -337,14 +337,14 @@ function renderLobby(){const box=$("frBox");
   $("lHow").onclick=()=>{home();setTimeout(()=>$("howSec").scrollIntoView({behavior:"smooth"}),50)};
   $("rmR").onclick=()=>{pubUnwatch();PUB.rooms.clear();pubWatch();renderRooms()};
   $("qp").onclick=()=>{if(!needName())quickPlay()};
-  $("mk").onclick=()=>{if(!needName())netJoin(newCode(),true,{pub:0,max:SIZES[S.get("psize","mid")].max,z:S.get("psize","mid")})};
+  $("mk").onclick=()=>{if(!needName())netJoin(newCode(),true,{pub:0,max:12,z:"big"})};
   $("jf").onsubmit=e=>{e.preventDefault();const v=$("jc").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(needName())return;if(v.length!==6){shake($("jf"));return}netJoin(v,false)};
   $("roomsBox").onclick=e=>{const b=e.target.closest("[data-j]");if(!b)return;if(needName())return;netJoin(b.dataset.j,false)};
   $("toLocal").onclick=localSetup;if(NET.pending){$("jc").value=NET.pending;NET.pending=null}return}
  pubUnwatch();
  const ps=roster(),host=effHost(ps),amHost=host.pid===NET.pid,c=NET.cfg||(NET.cfg=S.get("pcfg",{n:7,dur:25,kind:"rare"}));
  const focused=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:null;
- const mt=NET.meta;box.innerHTML=`<div class="card"><p class="muted" style="text-align:center;margin:0">رمز الغرفة${mt?` · ${mt.pub?"غرفة عامة":"غرفة خاصة"} · ${esc((SIZES[mt.z]||{}).n||"")}`:""}</p><div class="code">${esc(NET.code)}</div><div class="btns" style="margin-top:6px"><button class="sec" id="inv">انسخ دعوة الأصدقاء</button></div>
+ const mt=NET.meta;box.innerHTML=`<div class="card"><p class="muted" style="text-align:center;margin:0">رمز الغرفة${mt?` · ${mt.pub?"غرفة عامة · "+esc((SIZES[mt.z]||{}).n||""):"غرفة خاصة"}`:""}</p><div class="code">${esc(NET.code)}</div><div class="btns" style="margin-top:6px"><button class="sec" id="inv">انسخ دعوة الأصدقاء</button></div>
  <h4 style="margin-top:20px">الغواصون في الغرفة (${ar(ps.length)}${mt?" من "+ar(mt.max):""})</h4><div class="plist">${ps.map(p=>`<div>${art(p.sk)}<b>${esc(p.n)}</b>${p.me?' <span class="chip">أنت</span>':""}<small>${p.pid===host.pid?"المضيف":""}</small></div>`).join("")}</div>
  ${NET.waiting?`<p class="fact">هناك جولة جارية الآن. ستنضم تلقائيًا إلى الجولة التالية.</p>`:""}
  ${amHost&&mt&&!inClaude?`<label class="pubt"><input type="checkbox" id="pubT" ${mt.pub?"checked":""}> اعرض الغرفة في قائمة الغرف العامة ليتمكّن أي أحد من الانضمام</label>`:""}
