@@ -6,7 +6,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0YKHZFK7CX');</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy policy — Dana</title>
-<meta name="description" content="Privacy policy for Dana, an Arabic trivia game: what stays on your device, how playing with friends works, analytics, ads and your choices.">
+<meta name="description" content="Privacy policy for Dana, an Arabic trivia game: what stays on your device, how multiplayer and public rooms work, analytics, ads and your choices.">
 <link rel="canonical" href="https://ahmedsaeid501-ai.github.io/dana-game/privacy-en.html">
 <link rel="alternate" hreflang="ar" href="https://ahmedsaeid501-ai.github.io/dana-game/privacy.html">
 <link rel="alternate" hreflang="en" href="https://ahmedsaeid501-ai.github.io/dana-game/privacy-en.html">
@@ -40,7 +40,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 48p
 <header>
 <div class="top"><a href="./">← Back to the dive</a><a href="privacy.html" hreflang="ar" lang="ar">العربية</a></div>
 <h1>Privacy policy</h1>
-<p class="eff">Effective December 14, 2026</p>
+<p class="eff">Effective December 14, 2026 (public rooms added)</p>
 </header>
 <main>
 <div class="short">
@@ -48,13 +48,13 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 48p
 <ul>
 <li>You play without an account, and without giving us your real name or email.</li>
 <li>Your results and settings are saved in your own browser. We have no server that stores them.</li>
-<li>Playing with friends uses a direct connection between devices, and we keep nothing from it.</li>
+<li>Multiplayer uses a direct connection between devices, and we keep nothing from it. In public rooms, the host's in-game name is shown to everyone in the room list.</li>
 <li>We don't sell or rent any data to anyone.</li>
 <li>We use Google Analytics, and the game may show ads. Details below.</li>
 </ul>
 </div>
 
-<nav aria-label="Sections"><a href="#device">On your device</a><a href="#friends">Playing with friends</a><a href="#cookies">Cookies</a><a href="#analytics">Analytics</a><a href="#ads">Advertising</a><a href="#services">Outside services</a><a href="#rights">Your choices</a><a href="#kids">Children</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Sections"><a href="#device">On your device</a><a href="#friends">Multiplayer</a><a href="#cookies">Cookies</a><a href="#analytics">Analytics</a><a href="#ads">Advertising</a><a href="#services">Outside services</a><a href="#rights">Your choices</a><a href="#kids">Children</a><a href="#contact">Contact</a></nav>
 
 <section id="device">
 <h2>What stays on your device</h2>
@@ -63,13 +63,15 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 48p
 </section>
 
 <section id="friends">
-<h2>Playing with friends</h2>
-<p>Multiplayer is optional. When you create or join a room with a six-digit code:</p>
+<h2>Multiplayer</h2>
+<p>Multiplayer is optional. When you create or join a room with a six-digit code or from the public room list:</p>
 <ul>
 <li>Everyone in the room sees your <strong>in-game name</strong> and sea creature, plus your answers and score in that room's rounds. Pick a name that doesn't reveal who you are.</li>
 <li>This data travels <strong>directly between players' devices</strong> (WebRTC, through the Trystero library). It never passes through a server of ours, and we don't store it.</li>
 <li>So that devices can find each other, short connection messages go through public signaling servers run by others. As with any direct connection, the other players in the room, and those servers, may see your device's IP address.</li>
-<li>Anyone with the room code can join, so share the code and invite link only with people you know.</li>
+<li>Anyone with the room code can join, so share a private room's code and invite link only with people you know.</li>
+<li><strong>Public rooms:</strong> if you press Quick play or make your room public, people you don't know may join. While a room is public, its host's device posts a small card every half minute with <strong>the room code, the host's in-game name and sea creature, the number of players, and whether a round is in progress</strong>. The card goes to public Nostr relays run by others, signed with a random key created for each visit that isn't linked to who you are, and anyone can read it. It carries an expiry a few minutes ahead, and when the room closes an update marks it closed. We don't control those relays, so some may keep a copy longer, and they can see the IP address of the device that connects to them.</li>
+<li>Your answers and the other players' names are never posted to the room list; they stay inside the room.</li>
 <li>The invite and share buttons copy text to your clipboard. You decide where to paste it.</li>
 </ul>
 <p>When you leave a room the connection ends, and nothing of it remains except what was saved to the history on your own device.</p>
@@ -110,6 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 48p
 <li><strong>Google Fonts</strong> serves the site's fonts, so Google receives your IP address and browser type when they load.</li>
 <li><strong>jsDelivr</strong> serves the multiplayer library when you open a room.</li>
 <li><strong>Public signaling servers</strong> connect players' devices in rooms.</li>
+<li><strong>Public Nostr relays</strong> (such as relay.damus.io, nos.lol and relay.primal.net) carry the public room list.</li>
 <li><strong>Google</strong> for analytics and ads.</li>
 </ul>
 </section>
@@ -121,7 +124,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 16px 48p
 
 <section id="kids">
 <h2>Children</h2>
-<p>Dana is suitable for all ages and never asks any player for a real name, email or other personal information. We don't knowingly collect personal information from children under 13. We encourage children to play multiplayer only with people they know, with a parent's supervision, and with an in-game name that doesn't reveal who they are. If you believe a child has sent us personal information, email us and we'll delete it.</p>
+<p>Dana is suitable for all ages and never asks any player for a real name, email or other personal information. We don't knowingly collect personal information from children under 13. We encourage children to play multiplayer only in private rooms with people they know, rather than public rooms, with a parent's supervision, and with an in-game name that doesn't reveal who they are. If you believe a child has sent us personal information, email us and we'll delete it.</p>
 </section>
 
 <section id="changes">

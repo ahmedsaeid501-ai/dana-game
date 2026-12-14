@@ -217,6 +217,38 @@ pre.share{white-space:pre-wrap;font:inherit;font-size:15px;background:rgba(0,0,0
 .seg button[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
 .status{font-size:14px;color:var(--muted);margin-top:8px}
 .status.bad{color:var(--coral)}
+#v-friends.wide .panel{max-width:1120px}
+.lob{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.lob>.card{margin-top:0}
+.lobh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lnk{all:unset;cursor:pointer;color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.lnk:focus-visible{outline:3px solid var(--gold)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#nm{width:100%}
+.skins.mini{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+.skins.mini .skin{padding:8px 4px;border-radius:14px}
+.skins.mini .skin svg{height:50px}
+.skins.mini .skin b{font-size:13px}.skins.mini .skin small{font-size:11px}
+.seg.sz button{flex:1}
+.szd{font-size:14px;margin:6px 0 12px;text-align:center}
+.big2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;font-family:var(--hd);font-weight:400;font-size:24px;line-height:1.2}
+.big2 small{font:500 13px "IBM Plex Sans Arabic",sans-serif;opacity:.85}
+.rmc{min-height:300px}
+.rms{display:grid;gap:4px;max-height:620px;overflow:auto;margin:0 -8px;padding:0 8px}
+.rm{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rm .rc{font-family:var(--hd);font-size:22px;letter-spacing:.06em;color:var(--teal);direction:ltr;min-width:4.6em;text-align:center}
+.rm svg{width:38px;flex:none}
+.rmi{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.rmi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmi small{color:var(--muted);font-size:13px}.rmi .pl{color:var(--gold)}
+.rj{min-height:40px;padding:6px 14px;color:var(--coral)}
+.rm.full{opacity:.5}.rm.full .rc{color:var(--muted)}
+.rmf{font-size:14px;color:var(--coral);padding:0 10px}
+.rmempty{text-align:center;color:var(--muted);padding:30px 10px}.rmempty svg{width:110px;opacity:.8}
+.pubt{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-size:15px;color:var(--muted);cursor:pointer}
+.pubt input{width:22px;height:22px;accent-color:var(--gold)}
+@media(max-width:900px){.lob{grid-template-columns:1fr}.rmc{min-height:0}}
+@media(max-width:560px){.skins.mini{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .names{display:grid;gap:8px;margin:12px 0}
 .names div{display:flex;gap:8px}
 .names button{min-height:52px;padding:6px 14px}
@@ -323,8 +355,8 @@ pre.share{white-space:pre-wrap;font:inherit;font-size:15px;background:rgba(0,0,0
 <section class="view" id="v-end"><div class="panel"><div class="card endc" id="endBox"></div></div></section>
 
 <section class="view" id="v-friends"><div class="panel">
- <h2 class="h2p">العب مع أصدقائك</h2>
- <div class="card" id="frBox"></div>
+ <h2 class="h2p">العب مع الآخرين</h2>
+ <div id="frBox"></div>
 </div></section>
 
 <section class="view" id="v-local"><div class="panel">
@@ -616,7 +648,7 @@ function snow(){$("snow").innerHTML=Array.from({length:40},()=>`<i style="left:$
 
 // ================= التنقل =================
 const VIEWS=["home","play","end","friends","local","coll","stats","arch"];
-function show(v,opts={}){VIEW=v;VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));if(!opts.keep)window.scrollTo({top:0});applyCam(opts.anim!==false)}
+function show(v,opts={}){VIEW=v;if(v!=="friends"&&typeof pubUnwatch==="function")pubUnwatch();VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));if(!opts.keep)window.scrollTo({top:0});applyCam(opts.anim!==false)}
 function toast(svg,txt){const t=$("toast");t.innerHTML=(svg||"")+`<div>${txt}</div>`;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3800)}
 
 // ================= العمق والاكتشاف =================
@@ -739,8 +771,8 @@ function bcSend(extra){try{NET.bc&&NET.bc.postMessage({...NET.me,...extra})}catc
 function roster(){const m=new Map();const add=s=>{if(s&&s.pid&&s.pid!==NET.pid){const o=m.get(s.pid);if(!o||(s.ts||0)>=(o.ts||0))m.set(s.pid,s)}};
  NET.src.bc.forEach(add);NET.src.room.forEach(add);NET.src.tr.forEach(add);return[{...NET.me,me:true},...m.values()].sort((a,b)=>a.j-b.j||(a.pid<b.pid?-1:1))}
 const effHost=ps=>ps.find(p=>p.host)||ps[0];
-async function netJoin(code,asHost){await netLeave();NET.code=code;NET.err="";NET.kind="جهاز واحد (تبويبات المتصفح)";NET.lastG=null;NET.waiting=false;
- NET.me={pid:NET.pid,n:myName(),sk:S.get("skin","turtle"),host:!!asHost,j:Date.now(),ts:Date.now(),g:null,an:null};
+async function netJoin(code,asHost,meta){await netLeave();NET.code=code;NET.err="";NET.meta=meta||null;NET.kind="جهاز واحد (تبويبات المتصفح)";NET.lastG=null;NET.waiting=false;
+ NET.me={pid:NET.pid,n:myName(),sk:S.get("skin","turtle"),host:!!asHost,j:Date.now(),ts:Date.now(),g:null,an:null,meta:meta||null};
  try{history.replaceState(null,"","#room-"+code)}catch(e){}
  try{NET.bc=new BroadcastChannel("dana-"+code);NET.bc.onmessage=e=>{const d=e.data;if(!d||!d.pid||d.pid===NET.pid)return;if(d.bye)NET.src.bc.delete(d.pid);else NET.src.bc.set(d.pid,{...d,_t:Date.now()});if(d.hello)bcSend();onNet()};
   bcSend({hello:1});NET.bcT=setInterval(()=>{bcSend();const now=Date.now();let ch=false;for(const[k,v]of NET.src.bc)if(now-v._t>8000){NET.src.bc.delete(k);ch=true}if(ch)onNet()},2500)}catch(e){}
@@ -756,11 +788,50 @@ async function netJoin(code,asHost){await netLeave();NET.code=code;NET.err="";NE
   catch(e){NET.err="تعذّر الاتصال بالإنترنت للعب الجماعي. يعمل الآن بين تبويبات هذا المتصفح فقط."}}
  renderLobby()}
 function netSet(patch){if(!NET.me)return;Object.assign(NET.me,patch,{ts:Date.now()});bcSend();if(NET.nr)NET.nr.presence({s:NET.me}).catch(()=>{});if(NET.us)NET.us.set({...NET.me}).catch(()=>{});onNet()}
-async function netLeave(){if(!NET.code)return;bcSend({bye:1});clearInterval(NET.bcT);try{NET.bc&&NET.bc.close()}catch(e){}NET.bc=null;try{NET.nr&&NET.nr.leave()}catch(e){}NET.nr=null;try{NET.tr&&NET.tr.leave()}catch(e){}NET.tr=null;NET.us=null;
- NET.src={bc:new Map(),room:[],tr:[]};NET.code=null;NET.me=null;if(PARTY&&PARTY.kind==="online")PARTY=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+async function netLeave(){if(!NET.code)return;if(PUB.ann===NET.code)pubAnnounce(true,true);bcSend({bye:1});clearInterval(NET.bcT);try{NET.bc&&NET.bc.close()}catch(e){}NET.bc=null;try{NET.nr&&NET.nr.leave()}catch(e){}NET.nr=null;try{NET.tr&&NET.tr.leave()}catch(e){}NET.tr=null;NET.us=null;
+ NET.src={bc:new Map(),room:[],tr:[]};NET.code=null;NET.me=null;NET.meta=null;if(PARTY&&PARTY.kind==="online")PARTY=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+
+// ================= الغرف العامة: قائمة عبر مرحّلات Nostr العامة =================
+// لا خادم لنا: المضيف ينشر بطاقة صغيرة عن غرفته (الرمز، اسمه، العدد، الحالة) كل نصف دقيقة، وتنتهي صلاحيتها وحدها.
+const SIZES={duo:{n:"١ ضد ١",max:2,d:"مواجهة بين لاعبَين"},trio:{n:"ثلاثي",max:3,d:"غرفة من ٣ لاعبين"},mid:{n:"٤–٦",max:6,d:"من ٤ إلى ٦ لاعبين"},big:{n:"٨–١٢",max:12,d:"من ٨ إلى ١٢ لاعبًا"}};
+const PUB={tag:"dana-game-rooms-v1",kind:30078,relays:["wss://relay.damus.io","wss://nos.lol","wss://relay.primal.net","wss://relay.nostr.net","wss://relay.snort.social"],rooms:new Map(),state:"",sub:null,ann:null,last:"",lastT:0,msg:""};
+const nowS=()=>Math.floor(Date.now()/1000);
+const newCode=()=>String(100000+rnd(900000));
+function pubLib(){if(!PUB.p)PUB.p=wait(import("https://cdn.jsdelivr.net/npm/nostr-tools@2.26.1/+esm"),12000).then(m=>{if(!m)throw 0;PUB.mod=m;PUB.sk=m.generateSecretKey();PUB.pool=new m.SimplePool();return PUB.pool}).catch(e=>{PUB.p=null;throw e});return PUB.p}
+function pubParse(ev){try{const d=JSON.parse(ev.content);if(!d||!/^\d{6}$/.test(d.c)||typeof d.h!=="string")return;const m=Math.min(12,Math.max(2,d.m|0)),pl=Math.min(12,Math.max(0,d.p|0));
+ const r={c:d.c,h:d.h.trim().slice(0,18)||"غواص",sk:SKINS.some(k=>k.id===d.sk)?d.sk:"turtle",p:pl,m,s:d.s==="play"?"play":d.s==="closed"?"closed":"lobby",z:SIZES[d.z]?d.z:"mid",t:ev.created_at};
+ const o=PUB.rooms.get(r.c);if(!o||o.t<=r.t){PUB.rooms.set(r.c,r);clearTimeout(PUB.rt);PUB.rt=setTimeout(renderRooms,150)}}catch(e){}}
+function pubWatch(){if(PUB.sub||PUB.state==="loading")return;if(inClaude){PUB.state="claude";return}PUB.state="loading";
+ pubLib().then(pool=>{if(PUB.sub||VIEW!=="friends"||NET.code){PUB.state="";return}
+  PUB.sub=pool.subscribeMany(PUB.relays,{kinds:[PUB.kind],"#t":[PUB.tag],since:nowS()-150},{onevent:pubParse,oneose:()=>{PUB.state="ok";renderRooms()}});
+  setTimeout(()=>{if(PUB.state==="loading"){PUB.state="ok";renderRooms()}},6000);clearInterval(PUB.tick);PUB.tick=setInterval(renderRooms,5000)})
+ .catch(()=>{PUB.state="err";renderRooms()})}
+function pubUnwatch(){try{PUB.sub&&PUB.sub.close()}catch(e){}PUB.sub=null;clearInterval(PUB.tick);if(PUB.state!=="claude")PUB.state=""}
+function liveRooms(){const t=nowS();return[...PUB.rooms.values()].filter(r=>r.s!=="closed"&&t-r.t<95).sort((a,b)=>(a.p>=a.m)-(b.p>=b.m)||(a.s==="play")-(b.s==="play")||b.p-a.p||b.t-a.t)}
+function renderRooms(){const box=$("roomsBox");if(!box||!box.isConnected)return;const rs=liveRooms();$("rmN").textContent=rs.length?`(${ar(rs.length)})`:"";
+ if(PUB.state==="claude"){box.innerHTML=`<p class="muted">قائمة الغرف العامة تعمل على موقع اللعبة. هنا يمكنك اللعب برمز غرفة.</p>`;return}
+ if(PUB.state==="err"&&!rs.length){box.innerHTML=`<p class="status bad">تعذّر تحميل الغرف العامة. ما زال بإمكانك إنشاء غرفة خاصة أو الانضمام برمز.</p>`;return}
+ if(!rs.length){box.innerHTML=PUB.state==="loading"?`<p class="muted">نبحث عن غرف مفتوحة…</p>`:`<div class="rmempty">${art("jelly")}<p>لا توجد غرف عامة مفتوحة الآن.<br>اضغط «لعب سريع» لتفتح غرفة ينضم إليها الآخرون.</p></div>`;return}
+ box.innerHTML=`<div class="rms">${rs.map(r=>{const full=r.p>=r.m;return`<div class="rm${full?" full":""}"><span class="rc">${esc(r.c)}</span>${art(r.sk)}<div class="rmi"><b>${esc(r.h)}</b><small>${ar(r.p)}/${ar(r.m)} · <span class="${r.s==="play"?"pl":""}">${r.s==="play"?"يلعبون الآن":"في الردهة"}</span></small></div>${full?`<span class="rmf">ممتلئة</span>`:`<button class="sec rj" data-j="${esc(r.c)}" aria-label="انضم إلى غرفة ${esc(r.h)}">انضم ◂</button>`}</div>`}).join("")}</div>`}
+async function quickPlay(){const z=S.get("psize","mid");$("qp").disabled=true;$("qp").firstChild.textContent="نبحث عن غرفة…";
+ pubWatch();for(let k=0;k<10&&PUB.state==="loading";k++)await new Promise(r=>setTimeout(r,400));
+ const r=liveRooms().find(r=>r.z===z&&r.s==="lobby"&&r.p<r.m&&r.p>0);
+ if(r)netJoin(r.c,false);else netJoin(newCode(),true,{pub:1,max:SIZES[z].max,z})}
+function pubAnnounce(force,closing){if(inClaude)return;const code=NET.code,mt=NET.meta;if(!code)return;
+ const ps=roster(),host=effHost(ps),mine=host.pid===NET.pid,on=mt&&mt.pub&&mine&&!closing;
+ if(!on&&PUB.ann!==code)return;
+ const info={v:1,c:code,h:NET.me.n,sk:NET.me.sk,p:ps.length,m:mt?mt.max:12,z:mt?mt.z:"mid",s:on?(PARTY&&PARTY.kind==="online"&&PARTY.phase!=="final"?"play":"lobby"):"closed"};
+ const sig=JSON.stringify(info),t=Date.now();if(!force&&sig===PUB.last&&t-PUB.lastT<30000)return;if(!force&&!closing&&t-PUB.lastT<4000){clearTimeout(PUB.at);PUB.at=setTimeout(()=>pubAnnounce(false),4100-(t-PUB.lastT));return}
+ PUB.last=sig;PUB.lastT=t;PUB.ann=on?code:null;
+ const send=()=>{try{const ev=PUB.mod.finalizeEvent({kind:PUB.kind,created_at:nowS(),tags:[["d","dana-room-"+code],["t",PUB.tag],["expiration",String(nowS()+(on?150:30))]],content:sig},PUB.sk);PUB.pool.publish(PUB.relays,ev).forEach(p=>p.catch(()=>{}))}catch(e){}};
+ if(PUB.pool)send();else pubLib().then(send).catch(()=>{})}
+setInterval(()=>{if(NET.code&&NET.meta&&NET.meta.pub)pubAnnounce(false)},10000);
 
 let PARTY=null;
 function onNet(){if(!NET.code)return;const ps=roster(),host=effHost(ps);
+ if(host.pid!==NET.pid&&host.meta)NET.meta=host.meta;else if(host.pid===NET.pid&&NET.meta&&!NET.me.meta)NET.me.meta=NET.meta;
+ if(NET.meta&&host.pid!==NET.pid&&ps.length>NET.meta.max&&ps.findIndex(p=>p.me)>=NET.meta.max&&!(PARTY&&PARTY.kind==="online"&&PARTY.phase!=="final")){PUB.msg=`الغرفة ${NET.code} ممتلئة. جرّب غرفة أخرى.`;netLeave().then(()=>{if(VIEW==="friends")renderLobby()});return}
+ pubAnnounce(false);
  if(VIEW==="friends")renderLobby();
  if(PARTY&&PARTY.kind==="online"){if(PARTY.phase==="wait")onWait();if(PARTY.phase==="reveal")drawReveal()}
  const g=host&&host.g;
@@ -768,28 +839,48 @@ function onNet(){if(!NET.code)return;const ps=roster(),host=effHost(ps);
   if((g.q||0)>0&&!(host.me)){NET.waiting=true;if(VIEW==="friends")renderLobby();return}
   NET.waiting=false;startOnline(g)}}
 function renderLobby(){const box=$("frBox");
- if(!NET.code){const c=S.get("pcfg",{n:7,dur:25,kind:"rare"});
-  box.innerHTML=`<label for="nm"><h4>اسمك في اللعبة</h4></label><input type="text" id="nm" maxlength="18" value="${esc(S.get("name",""))}" placeholder="مثلًا: أحمد"><div class="two" style="margin-top:18px"><div><h4>أنشئ غرفة جديدة</h4><p class="muted" style="font-size:15px;margin:0 0 10px">ستحصل على رمز من ٦ أرقام ترسله لأصدقائك.</p><button class="pri" id="mk" style="width:100%">أنشئ غرفة</button></div><div><h4>انضم إلى غرفة</h4><form id="jf" class="ansf"><input inputmode="numeric" id="jc" maxlength="6" placeholder="الرمز" aria-label="رمز الغرفة" style="direction:ltr;text-align:center;letter-spacing:.2em"><button class="sec">انضم</button></form></div></div><p class="status">يتصل اللاعبون مباشرة عبر الإنترنت حين تُنشر اللعبة على موقع، ويعمل اللعب الجماعي داخل Claude لمن شاركت معهم الصفحة. لا أحد على الإنترنت؟ جرّب «حفلة على جهاز واحد».</p><div class="btns"><button class="ghost" id="toLocal">حفلة على جهاز واحد</button></div>`;
+ $("v-friends").classList.toggle("wide",!NET.code);
+ if(!NET.code){pubWatch();const tot=S.get("totm",0),cur=S.get("skin","turtle"),z=S.get("psize","mid");
+  box.innerHTML=`<div class="lob"><div class="card"><div class="lobh"><h4>من سيغوص؟</h4><button class="lnk" id="lHow">كيف تلعب؟</button></div>
+  <label for="nm" class="sr">اسمك في اللعبة</label><input type="text" id="nm" maxlength="18" value="${esc(S.get("name",""))}" placeholder="اسمك في اللعبة، مثلًا: لؤلؤ" autocomplete="off">
+  <div class="skins mini" id="lSk">${SKINS.map(k=>{const ok=tot>=k.need;return`<button class="skin" data-s="${k.id}" aria-pressed="${k.id===cur}" ${ok?"":"disabled"} title="${esc(k.name)}">${ok?art(k.id):`<div style="filter:brightness(0) opacity(.35)">${art(k.id)}</div>`}<b>${esc(k.name.split(" ").pop())}</b><small>${ok?(k.id===cur?"معك":"\u00a0"):`${ar(k.need/1000)} ألف م`}</small></button>`}).join("")}</div>
+  <h4 style="margin-top:18px">العب الآن</h4><div class="seg sz">${Object.entries(SIZES).map(([k,v])=>`<button type="button" data-z="${k}" aria-pressed="${k===z}">${v.n}</button>`).join("")}</div><p class="muted szd">${SIZES[z].d}</p>
+  <div class="two"><button class="pri big2" id="qp">لعب سريع<small>غرفة عامة مع غواصين من كل مكان</small></button><button class="sec big2" id="mk">غرفة خاصة<small>برمز ترسله لأصدقائك</small></button></div>
+  <h4 style="margin-top:18px">عندك رمز غرفة؟</h4><form id="jf" class="ansf"><input inputmode="numeric" id="jc" maxlength="6" placeholder="الرمز من ٦ أرقام" aria-label="رمز الغرفة" style="direction:ltr;text-align:center;letter-spacing:.2em"><button class="sec">انضم</button></form>
+  ${PUB.msg?`<p class="status bad">${esc(PUB.msg)}</p>`:""}<p class="status">في الغرف العامة يرى الغرباء اسمك في اللعبة، فاختر اسمًا لا يكشف هويتك. لا إنترنت؟ جرّب <button class="lnk" id="toLocal">حفلة على جهاز واحد</button>.</p></div>
+  <div class="card rmc"><div class="lobh"><h4>الغرف العامة <span id="rmN"></span></h4><button class="lnk" id="rmR">تحديث</button></div><div id="roomsBox" aria-live="polite"></div></div></div>`;
+  PUB.msg="";renderRooms();
   const saveName=()=>{const v=$("nm").value.trim().slice(0,18);S.set("name",v)};
-  $("mk").onclick=()=>{saveName();if(!S.get("name","")){shake($("nm"));$("nm").focus();return}netJoin(String(100000+rnd(900000)),true)};
-  $("jf").onsubmit=e=>{e.preventDefault();saveName();const v=$("jc").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(!S.get("name","")){shake($("nm"));$("nm").focus();return}if(v.length!==6){shake($("jf"));return}netJoin(v,false)};
+  const needName=()=>{saveName();if(!S.get("name","")){shake($("nm"));$("nm").focus();return true}return false};
+  $("nm").oninput=saveName;
+  $("lSk").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.set("skin",b.dataset.s);setSkinArt();sfx("pop");saveName();renderLobby()});
+  box.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{S.set("psize",b.dataset.z);saveName();renderLobby()});
+  $("lHow").onclick=()=>{home();setTimeout(()=>$("howSec").scrollIntoView({behavior:"smooth"}),50)};
+  $("rmR").onclick=()=>{pubUnwatch();PUB.rooms.clear();pubWatch();renderRooms()};
+  $("qp").onclick=()=>{if(!needName())quickPlay()};
+  $("mk").onclick=()=>{if(!needName())netJoin(newCode(),true,{pub:0,max:SIZES[S.get("psize","mid")].max,z:S.get("psize","mid")})};
+  $("jf").onsubmit=e=>{e.preventDefault();const v=$("jc").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(needName())return;if(v.length!==6){shake($("jf"));return}netJoin(v,false)};
+  $("roomsBox").onclick=e=>{const b=e.target.closest("[data-j]");if(!b)return;if(needName())return;netJoin(b.dataset.j,false)};
   $("toLocal").onclick=localSetup;if(NET.pending){$("jc").value=NET.pending;NET.pending=null}return}
+ pubUnwatch();
  const ps=roster(),host=effHost(ps),amHost=host.pid===NET.pid,c=NET.cfg||(NET.cfg=S.get("pcfg",{n:7,dur:25,kind:"rare"}));
  const focused=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:null;
- box.innerHTML=`<p class="muted" style="text-align:center;margin:0">رمز الغرفة</p><div class="code">${esc(NET.code)}</div><div class="btns" style="margin-top:6px"><button class="sec" id="inv">انسخ دعوة الأصدقاء</button></div>
- <h4 style="margin-top:20px">الغواصون في الغرفة (${ar(ps.length)})</h4><div class="plist">${ps.map(p=>`<div>${art(p.sk)}<b>${esc(p.n)}</b>${p.me?' <span class="chip">أنت</span>':""}<small>${p.pid===host.pid?"المضيف":""}</small></div>`).join("")}</div>
+ const mt=NET.meta;box.innerHTML=`<div class="card"><p class="muted" style="text-align:center;margin:0">رمز الغرفة${mt?` · ${mt.pub?"غرفة عامة":"غرفة خاصة"} · ${esc((SIZES[mt.z]||{}).n||"")}`:""}</p><div class="code">${esc(NET.code)}</div><div class="btns" style="margin-top:6px"><button class="sec" id="inv">انسخ دعوة الأصدقاء</button></div>
+ <h4 style="margin-top:20px">الغواصون في الغرفة (${ar(ps.length)}${mt?" من "+ar(mt.max):""})</h4><div class="plist">${ps.map(p=>`<div>${art(p.sk)}<b>${esc(p.n)}</b>${p.me?' <span class="chip">أنت</span>':""}<small>${p.pid===host.pid?"المضيف":""}</small></div>`).join("")}</div>
  ${NET.waiting?`<p class="fact">هناك جولة جارية الآن. ستنضم تلقائيًا إلى الجولة التالية.</p>`:""}
+ ${amHost&&mt&&!inClaude?`<label class="pubt"><input type="checkbox" id="pubT" ${mt.pub?"checked":""}> اعرض الغرفة في قائمة الغرف العامة ليتمكّن أي أحد من الانضمام</label>`:""}
  ${amHost?`${optsHTML(c)}<button class="pri" id="st" style="width:100%">ابدأ الجولة${ps.length<2?" (حتى لو كنت وحدك)":""}</button>`:`<p class="fact">بانتظار المضيف «${esc(host.n)}» ليبدأ الجولة…</p>`}
- <p class="status">الاتصال: ${esc(NET.kind)}</p>${NET.err?`<p class="status bad">${esc(NET.err)}</p>`:""}<div class="btns"><button class="ghost" id="lv">غادر الغرفة</button></div>`;
+ <p class="status">الاتصال: ${esc(NET.kind)}</p>${NET.err?`<p class="status bad">${esc(NET.err)}</p>`:""}<div class="btns"><button class="ghost" id="lv">غادر الغرفة</button></div></div>`;
  $("inv").onclick=e=>copy(`انضم إليّ في لعبة «دانة» 🦪\nرمز الغرفة: ${NET.code}\n${pageURL()}#room-${NET.code}`,e.currentTarget);
  $("lv").onclick=async()=>{await netLeave();renderLobby()};
+ if($("pubT"))$("pubT").onchange=e=>{NET.meta={...NET.meta,pub:e.target.checked?1:0};netSet({meta:NET.meta});pubAnnounce(true)};
  if(amHost){bindOpts(box,c,renderLobby);$("st").onclick=()=>{S.set("pcfg",c);netSet({g:{id:rid(),seed:rnd(1e9),n:c.n,dur:c.dur,kind:c.kind,q:0}})}}
  if(focused&&$(focused))$(focused).focus()}
 function partEnts(i){const g=PARTY.g;return roster().filter(p=>p.an&&p.an.gid===g.id).map(p=>({n:p.n,sk:p.sk,me:!!p.me,raw:p.an.a&&typeof p.an.a[i]==="string"?p.an.a[i]:null,a:p.an.a||[]}))}
 function partTotals(upto){const g=PARTY.g,ents=roster().filter(p=>p.an&&p.an.gid===g.id),tot=ents.map(()=>0);
  for(let i=0;i<=upto;i++){const q=QS[PARTY.ids[i]];const res=groupScore(q,ents.map(p=>p.an.a&&typeof p.an.a[i]==="string"?p.an.a[i]:null),g.kind);res.forEach((r,k)=>tot[k]+=r.tot)}
  return ents.map((p,k)=>({n:p.n,sk:p.sk,me:!!p.me,t:tot[k]})).sort((a,b)=>b.t-a.t)}
-function startOnline(g){stopAll();PARTY={kind:"online",g,ids:pick(g.seed,g.n),i:0,phase:"count"};netSet({an:{gid:g.id,a:[]}});
+function startOnline(g){stopAll();PARTY={kind:"online",g,ids:pick(g.seed,g.n),i:0,phase:"count"};netSet({an:{gid:g.id,a:[]}});pubAnnounce(false);
  beginDive(()=>onlineAsk(0))}
 function onlineAsk(i){const P=PARTY;if(!P||P.kind!=="online")return;P.i=i;P.phase="ask";const q=QS[P.ids[i]],g=P.g;
  if(effHost(roster()).pid===NET.pid)netSet({g:{...g,q:i}});
@@ -806,7 +897,7 @@ function goReveal(i){const P=PARTY;if(!P||P.kind!=="online"||P.i!==i||P.phase===
 function drawReveal(){const P=PARTY,i=P.i,q=QS[P.ids[i]],tot=partTotals(i),me=tot.find(p=>p.me);setBar(`غرفة ${esc(NET.code)}`,dotsHTML(P.g.n,i+1),me?me.t:0);
  $("card").innerHTML=`<div class="cat">${esc(q.c)} · السؤال ${ar(i+1)} من ${ar(P.g.n)}</div><h2 style="font-size:34px;margin:6px 0 14px">${esc(q.q)}</h2>${grpHTML(q,partEnts(i),P.g.kind)}<div class="cols" style="margin-top:18px"><div><h4>الترتيب</h4>${boardHTML(tot)}</div><div><h4>${P.g.kind==="common"?"الأكثر شيوعًا":"أندر الإجابات"}</h4>${rowsHTML(P.g.kind==="common"?q.a.slice(0,5):q.a.slice(-5).reverse(),q.a[0].p)}</div></div>${factHTML(q)}<div class="timer" style="margin-top:16px"><i id="rb"></i></div><p class="muted" style="font-size:14px;margin:0">${i+1<P.g.n?"السؤال التالي بعد لحظات…":"النتيجة النهائية بعد لحظات…"}</p>`;
  const rb=$("rb");const step=()=>{if(!rb.isConnected)return;rb.style.transform=`scaleX(${Math.max(0,(P.revEnd-performance.now())/10000)})`;requestAnimationFrame(step)};step()}
-function onlineFinal(){const P=PARTY;P.phase="final";const tot=partTotals(P.g.n-1),me=tot.find(p=>p.me),rank=tot.indexOf(me)+1;
+function onlineFinal(){const P=PARTY;P.phase="final";pubAnnounce(false);const tot=partTotals(P.g.n-1),me=tot.find(p=>p.me),rank=tot.indexOf(me)+1;
  const hist=S.get("hist",[]);hist.unshift({d:dKey(),m:"party",t:me?me.t:0,dp:Math.round(DEPTH)});S.set("hist",hist.slice(0,100));S.set("totm",S.get("totm",0)+Math.round(DEPTH));S.set("maxd",Math.max(S.get("maxd",0),Math.round(DEPTH)));sfx("win");
  $("endBox").innerHTML=`<h2>${rank===1?"أنت بطل الأعماق!":"انتهت الجولة"}</h2>${podiumHTML(tot)}<div class="endt">${boardHTML(tot)}</div><div class="btns"><button class="pri" id="bk">العودة إلى الغرفة</button></div>`;
  $("bk").onclick=()=>{show("friends");renderLobby()};show("end")}
@@ -846,7 +937,7 @@ free:`<svg viewBox="0 0 44 44" fill="none" stroke="#a9cdd6" stroke-width="3"><ci
 arch:`<svg viewBox="0 0 44 44" fill="none" stroke="#ffd27a" stroke-width="3"><path d="M6 14l16-8 16 8-16 8z"/><path d="M6 22l16 8 16-8M6 30l16 8 16-8"/></svg>`};
 const MODES=[
  {id:"daily",n:"غوصة اليوم",d:"سبعة أسئلة جديدة كل يوم، يلعبها الجميع. شارك نتيجتك وقارنها بأصدقائك.",c:["٧ أسئلة","٢٥ ثانية"]},
- {id:"friends",big:1,n:"مع الأصدقاء برمز غرفة",d:"أنشئ غرفة وأرسل الرمز لأصدقائك، فتجيبون على الأسئلة نفسها في الوقت نفسه وترون إجابات بعضكم. من يتفرّد بإجابة لم يقلها غيره يحصل على ٢٥ نقطة إضافية.",c:["مباشر","رمز من ٦ أرقام","حتى ١٢ لاعبًا"]},
+ {id:"friends",big:1,n:"العب مع الآخرين",d:"انضم إلى غرفة عامة بضغطة «لعب سريع»، أو أنشئ غرفة خاصة وأرسل رمزها لأصدقائك، فتجيبون على الأسئلة نفسها في الوقت نفسه وترون إجابات بعضكم. من يتفرّد بإجابة لم يقلها غيره يحصل على ٢٥ نقطة إضافية.",c:["غرف عامة","رمز من ٦ أرقام","حتى ١٢ لاعبًا"]},
  {id:"endless",n:"الغوص اللانهائي",d:"أسئلة بلا نهاية ومعك ٣ أسطوانات أكسجين. الإجابة الخاطئة تستهلك واحدة، والإجابة النادرة تعيد ملء واحدة.",c:["٣ أسطوانات","٢٠ ثانية"]},
  {id:"blitz",n:"سباق الأكسجين",d:"٩٠ ثانية لتجيب عن أكبر عدد من الأسئلة. التخطي مجاني، والإجابة الخاطئة تكلّفك ٣ ثوانٍ.",c:["٩٠ ثانية","سرعة"]},
  {id:"net",n:"شبكة الصياد",d:"فئة واحدة و٦٠ ثانية: اصطد أكبر عدد من الإجابات الصحيحة المختلفة، ولكل واحدة نقاط ندرتها.",c:["فئة واحدة","٦٠ ثانية"]},
@@ -876,7 +967,7 @@ $("nColl").onclick=coll;$("nStats").onclick=stats;
 $("nSound").onclick=()=>{muted=!muted;S.set("mute",muted);soundBtn();sfx("pop")};
 let raf=0;addEventListener("scroll",()=>{if(VIEW!=="home"||raf)return;raf=requestAnimationFrame(()=>{raf=0;applyCam(false)})},{passive:true});
 addEventListener("resize",()=>applyCam(false));
-addEventListener("pagehide",()=>{if(NET.code)bcSend({bye:1})});
+addEventListener("pagehide",()=>{if(NET.code){bcSend({bye:1});if(PUB.ann===NET.code)pubAnnounce(true,true)}});
 buildWorld();gaugeTicks();snow();setSkinArt();soundBtn();initHome();home();
 const hashRoom=()=>{const hm=location.hash.match(/^#room-(\d{6})$/);if(hm&&hm[1]!==NET.code){NET.pending=hm[1];startMode("friends")}};hashRoom();addEventListener("hashchange",hashRoom);
 }
