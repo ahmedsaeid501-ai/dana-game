@@ -60,8 +60,14 @@ snail:`<svg viewBox="0 0 130 70"><path d="M10 34Q10 14 38 14Q76 16 124 34Q76 52 
 amphi:`<svg viewBox="0 0 120 80"><g stroke="#d6cdb5" stroke-width="2" stroke-linecap="round"><path d="M30 50l-6 16M44 56l-4 16M58 58v16M72 56l4 16M86 50l6 14"/><path d="M18 34Q6 20 4 6M20 32Q14 14 20 2"/></g><g fill="#efe6cf"><ellipse cx="24" cy="38" rx="12" ry="11"/><ellipse cx="38" cy="44" rx="11" ry="13"/><ellipse cx="52" cy="47" rx="11" ry="13"/><ellipse cx="66" cy="47" rx="11" ry="13"/><ellipse cx="80" cy="44" rx="11" ry="12"/><ellipse cx="93" cy="38" rx="10" ry="10"/><path d="M100 34L116 26L110 42Z"/></g><circle cx="20" cy="34" r="3" fill="#20100a"/></svg>`,
 pearl:`<svg viewBox="0 0 120 100"><circle cx="60" cy="56" r="46" fill="#fff4d6" opacity=".2"/><path d="M14 62Q24 18 60 14Q96 18 106 62Q60 50 14 62Z" fill="#9a86ad"/><g stroke="#7d6a8f" stroke-width="3" fill="none"><path d="M60 16V50M60 16Q42 34 34 56M60 16Q78 34 86 56"/></g><circle cx="60" cy="58" r="16" fill="#fff6e4"/><circle cx="54" cy="52" r="5" fill="#fff"/><path d="M14 64Q60 100 106 64Q96 86 60 90Q24 86 14 64Z" fill="#7d6a8f"/></svg>`
 };
-const art=id=>ART[{clown:"fish"}[id]||id]||ART.turtle;
-function pearlSVG(p){if(p==null)return`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="none" stroke="rgba(170,225,240,.35)" stroke-width="3" stroke-dasharray="6 6"/><path d="M38 44l24 24M62 44L38 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/></svg>`;
+ART.boat=`<svg viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="5"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#e8dcc0"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#d6c4a0"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="4"/><circle cx="60" cy="92" r="4" fill="#3b2a1c"/><circle cx="96" cy="94" r="4" fill="#3b2a1c"/><circle cx="132" cy="92" r="4" fill="#3b2a1c"/></svg>`;
+ART.school=`<svg viewBox="0 0 90 40"><g fill="#6f9bb8">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg>`;
+ART.mjelly=`<svg viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fc8e6"/><g stroke="#9fc8e6" stroke-width="7" fill="none"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg>`;
+const ARTW={whale:60,squid:60,boat:56,pearl:44,school:30,mjelly:14,cucumber:44,snail:42,dolphin:48};
+const artKey=id=>ART[{clown:"fish"}[id]||id]?({clown:"fish"}[id]||id):"turtle";
+const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||40)};
+function pearlSVG(p){return PX.img("p_"+(p==null?"x":tier(p)[1]),pearlRaw(p),30,"pearl")}
+function pearlRaw(p){if(p==null)return`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="none" stroke="#5d7a96" stroke-width="5" stroke-dasharray="8 7"/><path d="M38 44l24 24M62 44L38 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/></svg>`;
  const t=tier(p)[1];const col={"حصاة":["#9aa3a6","#5d676b"],"صدفة":["#ffd9c2","#d98b6a"],"مرجانة":["#ff9b7d","#c4452e"],"لؤلؤة":["#fffaf0","#b9a98f"],"لؤلؤة سوداء":["#8a9ab8","#141a2a"]}[t];
  const r=t==="حصاة"?22:t==="صدفة"?25:28,id="g"+rid();
  const glow=(t==="لؤلؤة"||t==="لؤلؤة سوداء")?`<circle cx="50" cy="56" r="${r+12}" fill="${t==="لؤلؤة"?"#fff4d6":"#8fb3ff"}" opacity=".2"/>`:"";
@@ -72,23 +78,19 @@ const SKY=560,MAXM=11000,MAP=[[0,0],[200,760],[1000,1560],[4000,2760],[6000,3360
 const wy=m=>{m=Math.max(0,Math.min(MAXM,m));for(let i=1;i<MAP.length;i++)if(m<=MAP[i][0]){const[a,pa]=MAP[i-1],[b,pb]=MAP[i];return SKY+pa+(m-a)/(b-a)*(pb-pa)}return SKY+MAP[MAP.length-1][1]};
 let VIEW="home",DEPTH=0,MENU_DEPTH=320;
 function buildWorld(){
- const w=$("world");w.style.height=(wy(MAXM)+700)+"px";
- w.style.background=`linear-gradient(180deg,#5fbde8 0,#a6dcf2 ${SKY*.7}px,#dcf3f9 ${SKY-8}px,#2fb0d0 ${SKY}px,#1a87b0 ${wy(120)}px,#0f5f86 ${wy(400)}px,#0a3d5e ${wy(1000)}px,#05213a ${wy(2500)}px,#03152a ${wy(4000)}px,#020b17 ${wy(6000)}px,#01060d ${wy(10000)}px,#2a2418 ${wy(10990)}px,#1a160f 100%)`;
- const R=rng(42);let h="";
- h+=`<div class="d" style="left:7%;top:${SKY*.16}px"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="62" fill="#fff6c9" opacity=".35"/><circle cx="65" cy="65" r="40" fill="#fff1a8"/></svg></div>`;
- [[14,.14,1],[58,.06,1.3],[80,.3,.8],[36,.4,.6],[90,.05,.7]].forEach(([x,y,s])=>{h+=`<div class="d cloud" style="left:${x}%;top:${SKY*y}px;animation-duration:${50+s*40}s"><svg width="${200*s}" height="${70*s}" viewBox="0 0 200 70"><g fill="#fff" opacity=".92"><ellipse cx="60" cy="44" rx="50" ry="22"/><ellipse cx="110" cy="32" rx="46" ry="28"/><ellipse cx="150" cy="46" rx="40" ry="20"/></g></svg></div>`});
- // سفينة غوص تقليدية
- h+=`<div class="d bob" style="left:66%;top:${SKY-96}px"><svg width="190" height="110" viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="4"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#f2e6cc"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#e6d6b4"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="3"/><circle cx="60" cy="92" r="3" fill="#3b2a1c"/><circle cx="96" cy="94" r="3" fill="#3b2a1c"/><circle cx="132" cy="92" r="3" fill="#3b2a1c"/></svg></div>`;
- const wave=c=>{let p="M0 20";for(let x=0;x<2400;x+=100)p+=` Q${x+25} 6 ${x+50} 20 T${x+100} 20`;return`<svg viewBox="0 0 2400 40" preserveAspectRatio="none"><path d="${p} L2400 40 L0 40Z" fill="${c}"/></svg>`};
- h+=`<div class="waves" style="top:${SKY-22}px">${wave("#3cb9d6")}${wave("#2fb0d0")}</div>`;
- h+=`<div class="d" style="left:0;right:0;top:${SKY}px;height:${wy(250)-SKY}px;background:repeating-linear-gradient(100deg,transparent 0 70px,rgba(255,255,255,.07) 70px 110px,transparent 110px 200px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)"></div>`;
- for(let i=0;i<10;i++){const m=10+R()*190,x=5+R()*85,c=i%2?"#0d4f6e":"#126a8c";h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;animation-delay:${-R()*4}s"><svg width="90" height="40" viewBox="0 0 90 40"><g fill="${c}" opacity=".6">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg></div>`}
- for(let i=0;i<9;i++){const m=230+R()*800,x=4+R()*88,s=20+R()*24;h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;opacity:.5;animation-duration:${5+R()*4}s"><svg width="${s}" height="${s*1.2}" viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fd8ff" opacity=".6"/><g stroke="#9fd8ff" stroke-width="4" fill="none" opacity=".5"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg></div>`}
- for(let i=0;i<70;i++){const m=1000+R()*9800,x=R()*98,s=2+R()*4,c=["#7fe8ff","#b6ffb0","#ffe680","#c7a6ff"][i%4];h+=`<div class="d" style="left:${x}%;top:${wy(m)}px;width:${s}px;height:${s}px;border-radius:50%;background:${c};box-shadow:0 0 ${s*3}px ${c};opacity:.8"></div>`}
- CREATURES.forEach((c,i)=>{const x=i%2?8+R()*30:58+R()*30,w=c.id==="whale"||c.id==="squid"?200:c.id==="pearl"?150:110;h+=`<div class="d ${c.id==="pearl"?"":"swim"}" style="left:${x}%;top:${wy(c.m)-w*.3}px;width:${w}px;animation-delay:${-i}s">${art(c.id)}</div>`});
- h+=`<div class="d" style="left:0;right:0;top:${wy(10930)}px"><svg width="100%" height="200" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 90Q120 40 260 80T520 70T780 90T1000 60V200H0Z" fill="#3a3122"/><path d="M0 120Q200 90 420 120T1000 110V200H0Z" fill="#2a2418"/><g fill="#5a4a30"><path d="M160 80l12-46 12 46z"/><path d="M820 88l10-38 10 38z"/></g><g fill="#cfd8dc" opacity=".25"><circle cx="172" cy="20" r="8"/><circle cx="176" cy="0" r="6"/><circle cx="830" cy="36" r="7"/></g></svg></div>`;
- w.innerHTML=h;
+ const w=$("world"),H=wy(MAXM)+700;w.style.height=H+"px";
+ const R=rng(42);let h=`<canvas id="worldCv"></canvas>`;
+ h+=`<div class="d bob" style="left:64%;top:${SKY-104}px;width:170px">${art("boat")}</div>`;
+ h+=`<div class="surf" style="top:${SKY-3}px;background-image:url(${PX.waveTile()})"></div>`;
+ for(let i=0;i<9;i++){const m=10+R()*190,x=8+R()*80;h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;width:84px;animation-delay:${-R()*4}s;opacity:.75">${art("school")}</div>`}
+ for(let i=0;i<8;i++){const m=230+R()*800,x=8+R()*80,s=26+R()*20;h+=`<div class="d swim" style="left:${x}%;top:${wy(m)}px;width:${s}px;opacity:.55;animation-duration:${5+R()*4}s">${art("mjelly")}</div>`}
+ CREATURES.forEach((c,i)=>{const x=i%2?10+R()*26:60+R()*26,cw=c.id==="whale"||c.id==="squid"?200:c.id==="pearl"?150:120;h+=`<div class="d ${c.id==="pearl"?"":"swim"}" style="left:${x}%;top:${wy(c.m)-cw*.3}px;width:${cw}px;animation-delay:${-i}s">${art(c.id)}</div>`});
+ w.innerHTML=h;drawWorld();
 }
+let worldW=0;
+function drawWorld(){const W=innerWidth;if(Math.abs(W-worldW)<2)return;worldW=W;const H=wy(MAXM)+700;
+ PX.world($("worldCv"),{w:W,h:H,px:W<760?3:4,sky:SKY,maxm:MAXM,wy,seed:42,depthAt:y=>{if(y<SKY)return 0;for(let i=1;i<MAP.length;i++){const[a,pa]=MAP[i-1],[b,pb]=MAP[i];if(y<=SKY+pb)return a+(y-SKY-pa)/(pb-pa)*(b-a)}return MAXM},
+  stops:[[0,"#17243f"],[SKY*.45,"#2c4466"],[SKY*.8,"#5d7590"],[SKY-1,"#a99a88"],[SKY,"#4f8c9c"],[wy(120),"#336f86"],[wy(400),"#24506e"],[wy(1000),"#18375a"],[wy(2500),"#10253f"],[wy(4000),"#0c1b30"],[wy(6000),"#091425"],[wy(10000),"#070e1b"],[wy(10990),"#0a0f19"],[H,"#08090d"]]})}
 const zoneOf=m=>[...ZONES].reverse().find(z=>m>=z.from);
 function camY(){const H=innerHeight;
  if(VIEW==="home")return-(SKY-H*.6)-scrollY*.55;
@@ -105,7 +107,7 @@ function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760
 function buddyFx(c){const b=$("buddy");b.classList.remove("hop","sad","joy");void b.offsetWidth;b.classList.add(c);later(()=>b.classList.remove(c),1100)}
 function setSkinArt(){const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
 function gaugeTicks(){$("gTube").insertAdjacentHTML("beforeend",[200,1000,4000,6000,11000].map(m=>`<span class="tk" style="top:${Math.sqrt(m/MAXM)*100}%">${ar(m)}</span>`).join(""))}
-function snow(){$("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
+function snow(){$("snow").innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*100}%;animation-duration:${12+Math.random()*14}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
 
 // ================= التنقل =================
 const VIEWS=["home","play","end","friends","local","coll","stats","arch"];
@@ -374,7 +376,7 @@ function localSetup(){stopAll();const c=S.get("lcfg",{n:5,dur:25,kind:"rare"}),n
   $("lgo").onclick=()=>{const ps=names.map((n,i)=>(n.trim()||"لاعب "+ar(i+1)).slice(0,18));const sk=SKINS.map(s=>s.id);LP={ps:ps.map((n,i)=>({n,sk:sk[i%sk.length]})),c:{...c},ids:pick(rnd(1e9),c.n),i:0,t:0,ans:[]};beginDive(localTurn)}};
  draw();show("local")}
 function localTurn(){const L=LP,p=L.ps[L.t],q=QS[L.ids[L.i]];setBar("حفلة على جهاز واحد",dotsHTML(L.c.n,L.i),0);$("pScore").textContent="—";
- $("card").innerHTML=`<div class="handoff">${art(p.sk).replace("<svg",'<svg style="width:120px"')}<p class="muted">السؤال ${ar(L.i+1)} من ${ar(L.c.n)} · مرّر الجهاز إلى</p><h2>${esc(p.n)}</h2><button class="pri" id="rdy">أنا جاهز</button></div>`;
+ $("card").innerHTML=`<div class="handoff">${`<div style="width:120px;margin:auto">${art(p.sk)}</div>`}<p class="muted">السؤال ${ar(L.i+1)} من ${ar(L.c.n)} · مرّر الجهاز إلى</p><h2>${esc(p.n)}</h2><button class="pri" id="rdy">أنا جاهز</button></div>`;
  $("rdy").focus({preventScroll:true});$("rdy").onclick=()=>askCard({q,head:`دور ${esc(p.n)}`,...timed(L.c.dur),hint:L.c.kind==="common"?"قل ما سيقوله أغلب الناس.":"إجابة لم يقلها غيرك = مكافأة ٢٥ نقطة.",onAnswer:raw=>{(L.ans[L.i]=L.ans[L.i]||[])[L.t]=raw;sfx("pop");L.t++;if(L.t<L.ps.length)localTurn();else localReveal()}})}
 function localTotals(upto){const L=LP,tot=L.ps.map(()=>0);for(let i=0;i<=upto;i++)groupScore(QS[L.ids[i]],L.ans[i],L.c.kind).forEach((r,k)=>tot[k]+=r.tot);return L.ps.map((p,k)=>({...p,t:tot[k]})).sort((a,b)=>b.t-a.t)}
 function localReveal(){const L=LP,i=L.i,q=QS[L.ids[i]],tot=localTotals(i);sfx("ok");const best=Math.max(...groupScore(q,L.ans[i],L.c.kind).map(r=>r.tot));addDepth(best);
@@ -427,7 +429,7 @@ $("bHow").onclick=()=>$("howSec").scrollIntoView({behavior:"smooth"});
 $("nColl").onclick=coll;$("nStats").onclick=stats;
 $("nSound").onclick=()=>{muted=!muted;S.set("mute",muted);soundBtn();sfx("pop")};
 let raf=0;addEventListener("scroll",()=>{if(VIEW!=="home"||raf)return;raf=requestAnimationFrame(()=>{raf=0;applyCam(false)})},{passive:true});
-addEventListener("resize",()=>applyCam(false));
+addEventListener("resize",()=>{applyCam(false);clearTimeout(drawWorld.t);drawWorld.t=setTimeout(drawWorld,250)});
 addEventListener("pagehide",()=>{if(NET.code){bcSend({bye:1});if(PUB.ann===NET.code)pubAnnounce(true,true)}});
 buildWorld();gaugeTicks();snow();setSkinArt();soundBtn();initHome();home();
 const hashRoom=()=>{const hm=location.hash.match(/^#room-(\d{6})$/);if(hm&&hm[1]!==NET.code){NET.pending=hm[1];startMode("friends")}};hashRoom();addEventListener("hashchange",hashRoom);
