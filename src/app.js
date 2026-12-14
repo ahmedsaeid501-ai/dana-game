@@ -60,12 +60,13 @@ snail:`<svg viewBox="0 0 130 70"><path d="M10 34Q10 14 38 14Q76 16 124 34Q76 52 
 amphi:`<svg viewBox="0 0 120 80"><g stroke="#d6cdb5" stroke-width="2" stroke-linecap="round"><path d="M30 50l-6 16M44 56l-4 16M58 58v16M72 56l4 16M86 50l6 14"/><path d="M18 34Q6 20 4 6M20 32Q14 14 20 2"/></g><g fill="#efe6cf"><ellipse cx="24" cy="38" rx="12" ry="11"/><ellipse cx="38" cy="44" rx="11" ry="13"/><ellipse cx="52" cy="47" rx="11" ry="13"/><ellipse cx="66" cy="47" rx="11" ry="13"/><ellipse cx="80" cy="44" rx="11" ry="12"/><ellipse cx="93" cy="38" rx="10" ry="10"/><path d="M100 34L116 26L110 42Z"/></g><circle cx="20" cy="34" r="3" fill="#20100a"/></svg>`,
 pearl:`<svg viewBox="0 0 120 100"><circle cx="60" cy="56" r="46" fill="#fff4d6" opacity=".2"/><path d="M14 62Q24 18 60 14Q96 18 106 62Q60 50 14 62Z" fill="#9a86ad"/><g stroke="#7d6a8f" stroke-width="3" fill="none"><path d="M60 16V50M60 16Q42 34 34 56M60 16Q78 34 86 56"/></g><circle cx="60" cy="58" r="16" fill="#fff6e4"/><circle cx="54" cy="52" r="5" fill="#fff"/><path d="M14 64Q60 100 106 64Q96 86 60 90Q24 86 14 64Z" fill="#7d6a8f"/></svg>`
 };
+ART.shrimp=`<svg viewBox="0 0 130 100"><g transform="translate(130,0) scale(-1,1)"><g fill="none" stroke="#f2a48a" stroke-width="2.6" stroke-linecap="round"><path d="M104 40Q86 6 46 4"/><path d="M102 42Q76 16 34 18"/></g><g stroke="#c9503d" stroke-width="3" stroke-linecap="round"><path d="M62 68l-4 12M72 70l-2 12M82 68l1 12M90 64l4 10"/></g><path d="M14 64L2 54L6 72L2 88L20 76Z" fill="#e2644c"/><path d="M14 66L8 80L22 78Z" fill="#f0846a"/><ellipse cx="26" cy="66" rx="11" ry="9" fill="#f27a5e"/><ellipse cx="40" cy="62" rx="12" ry="12" fill="#f5876a"/><ellipse cx="55" cy="56" rx="13" ry="15" fill="#f79377"/><ellipse cx="70" cy="52" rx="13" ry="16" fill="#f89c80"/><path d="M68 34Q100 26 112 40Q114 56 96 64Q78 70 66 64Z" fill="#fba68b"/><path d="M108 38L126 30L112 44Z" fill="#f27a5e"/><g stroke="#d65b45" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M33 56q4 10 0 19M47 48q5 12 0 25M62 40q6 14 0 30"/></g><path d="M22 72Q50 80 92 64" stroke="#ffd2bf" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 36Q90 32 100 38" stroke="#ffd9c9" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="44" r="7" fill="#1a0d10"/><circle cx="102" cy="41.5" r="2.4" fill="#fff"/><path d="M96 56q5 3 9 -1" stroke="#7a2418" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="88" cy="54" r="3.2" fill="#ff5f6e" opacity=".55"/></g></svg>`;
 ART.boat=`<svg viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="5"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#e8dcc0"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#d6c4a0"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="4"/><circle cx="60" cy="92" r="4" fill="#3b2a1c"/><circle cx="96" cy="94" r="4" fill="#3b2a1c"/><circle cx="132" cy="92" r="4" fill="#3b2a1c"/></svg>`;
 ART.school=`<svg viewBox="0 0 90 40"><g fill="#6f9bb8">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg>`;
 ART.mjelly=`<svg viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fc8e6"/><g stroke="#9fc8e6" stroke-width="7" fill="none"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg>`;
-const ARTW={whale:60,squid:60,boat:56,pearl:44,school:30,mjelly:14,cucumber:44,snail:42,dolphin:48};
+const ARTW={whale:96,squid:96,boat:64,pearl:64,school:36,mjelly:18,cucumber:64,snail:64,dolphin:80};
 const artKey=id=>ART[{clown:"fish"}[id]||id]?({clown:"fish"}[id]||id):"turtle";
-const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||40)};
+const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||64)};
 function pearlSVG(p){return PX.img("p_"+(p==null?"x":tier(p)[1]),pearlRaw(p),30,"pearl")}
 function pearlRaw(p){if(p==null)return`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="none" stroke="#5d7a96" stroke-width="5" stroke-dasharray="8 7"/><path d="M38 44l24 24M62 44L38 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/></svg>`;
  const t=tier(p)[1];const col={"حصاة":["#9aa3a6","#5d676b"],"صدفة":["#ffd9c2","#d98b6a"],"مرجانة":["#ff9b7d","#c4452e"],"لؤلؤة":["#fffaf0","#b9a98f"],"لؤلؤة سوداء":["#8a9ab8","#141a2a"]}[t];
@@ -90,7 +91,7 @@ function buildWorld(){
 let worldW=0;
 function drawWorld(){const W=innerWidth;if(Math.abs(W-worldW)<2)return;worldW=W;const H=wy(MAXM)+700;
  PX.world($("worldCv"),{w:W,h:H,px:W<760?3:4,sky:SKY,maxm:MAXM,wy,seed:42,depthAt:y=>{if(y<SKY)return 0;for(let i=1;i<MAP.length;i++){const[a,pa]=MAP[i-1],[b,pb]=MAP[i];if(y<=SKY+pb)return a+(y-SKY-pa)/(pb-pa)*(b-a)}return MAXM},
-  stops:[[0,"#17243f"],[SKY*.45,"#2c4466"],[SKY*.8,"#5d7590"],[SKY-1,"#a99a88"],[SKY,"#4f8c9c"],[wy(120),"#336f86"],[wy(400),"#24506e"],[wy(1000),"#18375a"],[wy(2500),"#10253f"],[wy(4000),"#0c1b30"],[wy(6000),"#091425"],[wy(10000),"#070e1b"],[wy(10990),"#0a0f19"],[H,"#08090d"]]})}
+  stops:[[0,"#4b97cf"],[SKY*.55,"#7fbbe0"],[SKY*.9,"#b9def0"],[SKY-1,"#d8eef4"],[SKY,"#3aaac8"],[wy(60),"#2b93b6"],[wy(180),"#22769c"],[wy(400),"#1b5880"],[wy(700),"#18456c"],[wy(1000),"#18375a"],[wy(2500),"#10253f"],[wy(4000),"#0c1b30"],[wy(6000),"#091425"],[wy(10000),"#070e1b"],[wy(10990),"#0a0f19"],[H,"#08090d"]]})}
 const zoneOf=m=>[...ZONES].reverse().find(z=>m>=z.from);
 function camY(){const H=innerHeight;
  if(VIEW==="home")return-(SKY-H*.6)-scrollY*.55;
@@ -105,7 +106,7 @@ function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760
  if(vis){b.style.setProperty("--bx",x+"px");b.style.setProperty("--by",y+"px")}
  b.style.opacity=vis?1:0;b.querySelector(".in").classList.toggle("bob",VIEW==="home");b.querySelector(".in").classList.toggle("swim",VIEW!=="home")}
 function buddyFx(c){const b=$("buddy");b.classList.remove("hop","sad","joy");void b.offsetWidth;b.classList.add(c);later(()=>b.classList.remove(c),1100)}
-function setSkinArt(){const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
+function setSkinArt(){if(S.get("skin",null)==null)S.set("skin","shrimp");const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
 function gaugeTicks(){$("gTube").insertAdjacentHTML("beforeend",[200,1000,4000,6000,11000].map(m=>`<span class="tk" style="top:${Math.sqrt(m/MAXM)*100}%">${ar(m)}</span>`).join(""))}
 function snow(){$("snow").innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*100}%;animation-duration:${12+Math.random()*14}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
 

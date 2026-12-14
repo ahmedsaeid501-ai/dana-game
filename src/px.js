@@ -18,7 +18,7 @@ const PX=(()=>{
  const PAL=[];RAMPS.forEach((r,ri)=>r.forEach((c,ci)=>PAL.push({c,ri,ci})));
  const near=(r,g,b)=>{let best=PAL[0],bd=1e9;for(const p of PAL){const dr=r-p.c[0],dg=g-p.c[1],db=b-p.c[2];const d=dr*dr*.3+dg*dg*.59+db*db*.11+(dr-dg)*(dr-dg)*.08+(dg-db)*(dg-db)*.08;if(d<bd){bd=d;best=p}}return best};
  const qcache=new Map();
- const quant=(r,g,b)=>{const k=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=qcache.get(k);if(!v){const l=r*.3+g*.59+b*.11;v=near(r*.82+l*.18,g*.82+l*.18,b*.82+l*.18);qcache.set(k,v)}return v};
+ const quant=(r,g,b)=>{const k=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=qcache.get(k);if(!v){const l=r*.3+g*.59+b*.11;v=near(r*.94+l*.06,g*.94+l*.06,b*.94+l*.06);qcache.set(k,v)}return v};
 
  // ===== تحويل SVG إلى صورة بكسل =====
  const SPR={},WAIT={};
@@ -35,7 +35,7 @@ const PX=(()=>{
      else if(!at(x,y-1)&&p.ci<R.length-1)c=R[p.ci+1];           // لمعة على الحافة العليا
      a[o]=c[0];a[o+1]=c[1];a[o+2]=c[2];a[o+3]=255}
     else{const n=at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1);    // خط إطار بلون داكن من نفس التدرّج
-     if(n){const c=RAMPS[n.ri][0];a[o]=c[0]*.6;a[o+1]=c[1]*.6;a[o+2]=c[2]*.7;a[o+3]=255}else a[o+3]=0}}
+     if(n){const c=RAMPS[n.ri][0];a[o]=c[0]*.45;a[o+1]=c[1]*.45;a[o+2]=c[2]*.55;a[o+3]=255}else a[o+3]=0}}
    x.putImageData(d,0,0);res(cv.toDataURL())};
   img.onerror=()=>res(null);img.src=svgURL(svg)})}
  // يعيد وسم صورة فورًا (رسم SVG مؤقتًا) ثم يستبدلها بنسخة البكسل حين تجهز
@@ -69,7 +69,7 @@ const PX=(()=>{
   const shade=(X,Y,k)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;a[i]*=k;a[i+1]*=k;a[i+2]*=k*1.04};
   const put=(X,Y,c,al=1)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;a[i]=lerp(a[i],c[0],al);a[i+1]=lerp(a[i+1],c[1],al);a[i+2]=lerp(a[i+2],c[2],al)};
   const M=new Uint8Array(W*H);// قناع الأشكال حتى لا يتضاعف التعتيم
-  const mark=(X,Y,v)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=Y*W+X;if(v>M[i])M[i]=v};
+  const CI=new Uint8Array(W*H);let REEF=0;const mark=(X,Y,v)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=Y*W+X;if(v>M[i]){M[i]=v;CI[i]=REEF}};
   const disc=(cx,cy,r,v)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.8)mark(cx+i,cy+j,v)};
   const R=(()=>{let s=o.seed||7;return()=>{s=s*16807%2147483647;return s/2147483647}})();
   // مرجان متفرّع
@@ -80,7 +80,7 @@ const PX=(()=>{
   const sponge=(x0,y0,v)=>{const n=2+(R()*3|0);for(let k=0;k<n;k++){const xx=x0+k*4-n*2,hh=6+R()*12|0;for(let s=0;s<hh;s++){mark(xx,y0-s,v);mark(xx+1,y0-s,v);mark(xx+2,y0-s,v)}mark(xx+1,y0-hh,1)}};
   const rock=(x0,y0,rw,rh,v)=>{for(let j=-rh;j<=0;j++)for(let i=-rw;i<=rw;i++){const e=(i*i)/(rw*rw)+(j*j)/(rh*rh)+(vn((x0+i)/4,(y0+j)/4)-.5)*.6;if(e<1)mark(x0+i,y0+j,v)}};
   const fan=(x0,y0,r,v)=>{for(let k=0;k<9;k++){const an=-Math.PI*(.15+.7*k/8);for(let s=0;s<r;s++){mark(x0+Math.cos(an)*s,y0+Math.sin(an)*s,v)}}for(let rr=r*.4;rr<r;rr+=r*.2)for(let t=0;t<40;t++){const an=-Math.PI*(.15+.7*t/39);mark(x0+Math.cos(an)*rr,y0+Math.sin(an)*rr,v)}};
-  const glows=[];
+  const glows=[],REEFC=[null,["#c4566a","#f08aa0"],["#d07a3e","#f2b066"],["#5a8a4a","#9cc878"],["#7a5aa8","#b292e0"]].map(r=>r&&r.map(hex));
   // جدران صخرية على الجانبين تزداد اتساعًا كلما نزلنا
   const wallStart=o.wy(140)/P,wallW=y=>{const m=dep(y);return W*(.015+.06*Math.min(1,m/1500)+.07*Math.max(0,(m-6000)/5000))};
   for(let y=Math.floor(wallStart);y<H;y++){const ease=Math.min(1,(y-wallStart)/60),base=wallW(y)*ease;
@@ -90,7 +90,7 @@ const PX=(()=>{
   const edgeX=(y,side)=>{let X=side?W-1:0;const d=side?-1:1;while(X>=0&&X<W&&M[(y|0)*W+X]===2)X+=d;return X};
   for(let y=sky+14;y<H-10;y+=8+R()*22){const m=dep(y);for(const side of[0,1]){if(R()<.25)continue;
     const ex=edgeX(y,side),d=side?-1:1,yy=y|0;
-    if(m<220){const t=R();if(t<.4)branch(ex+d*(2+R()*6),yy,6+R()*6,-Math.PI/2+(R()-.5)*.6,2,3,3);else if(t<.7)kelp(ex+d*(1+R()*10),yy,20+R()*40|0,3);else if(t<.85)fan(ex+d*4,yy,8+R()*8,3);else sponge(ex+d*5,yy,3);rock(ex,yy,6+R()*8|0,3+R()*3|0,2)}
+    if(m<220){const t=R();REEF=1+(R()*4|0);if(t<.4)branch(ex+d*(2+R()*6),yy,6+R()*6,-Math.PI/2+(R()-.5)*.6,2,5,3);else if(t<.7)kelp(ex+d*(1+R()*10),yy,20+R()*40|0,5);else if(t<.85)fan(ex+d*4,yy,8+R()*8,5);else sponge(ex+d*5,yy,5);REEF=0;rock(ex,yy,6+R()*8|0,3+R()*3|0,2)}
     else if(m<1500){const t=R();if(t<.35)kelp(ex+d*(1+R()*6),yy,15+R()*30|0,3);else if(t<.6)sponge(ex+d*4,yy,3);else if(t<.8)branch(ex+d*3,yy,5+R()*4,-Math.PI/2-d*.5,1,3,2);else rock(ex+d*3,yy,4+R()*5|0,3,2)}
     else{if(R()<.5)rock(ex+d*2,yy,3+R()*6|0,2+R()*3|0,2);else sponge(ex+d*3,yy,3)}
     if(m>150&&R()<.7)for(let k=0;k<1+R()*3;k++)glows.push([ex+d*(2+R()*12),yy-R()*14,m])}}
@@ -100,18 +100,19 @@ const PX=(()=>{
   for(let y=0;y<H;y++)for(let X=0;X<W;X++){const v=M[y*W+X];if(!v)continue;const up=y>0?M[(y-1)*W+X]:0,m=dep(y),lit=Math.max(.0,1-m/1800);
    if(v===4){const g=hsh(X,y),s=hex(g>.93?"#3e3c3a":g>.6?"#2a2a2e":"#232328");put(X,y,s,.9);if(!up)put(X,y,hex("#4a4842"),.85);else if(M[Math.max(0,y-2)*W+X]!==4)put(X,y,hex("#353437"),.8);continue}
    if(v===1){shade(X,y,.35);continue}
+   if(v===5){const rc=REEFC[CI[y*W+X]]||REEFC[1];shade(X,y,.7);put(X,y,rc[up===5?0:1],.55);if(up!==5)put(X,y,rc[1],.5);continue}
    const k=v===2?.52:.62;shade(X,y,k);if(up!==v&&up<v)shade(X,y,1.45+lit*.3);else if(v===2&&vn(X/2.5,y/2.5)>.72)shade(X,y,1.18)}
   // سماء: شمس منخفضة وغيوم بكسل
-  if(sky>0){const sx=W*.12,sy=sky*.3,sr=Math.max(6,W*.025);for(let j=-sr*2;j<=sr*2;j++)for(let i=-sr*2;i<=sr*2;i++){const d=Math.hypot(i,j);if(d<sr)put(sx+i,sy+j,hex(d<sr-2?"#f3dfa8":"#e6c58a"));else if(d<sr*1.8&&((i+j)&1)===0)put(sx+i,sy+j,hex("#e9cf9a"),.25)}
+  if(sky>0){const sx=W*.12,sy=sky*.3,sr=Math.max(6,W*.025);for(let j=-sr*2;j<=sr*2;j++)for(let i=-sr*2;i<=sr*2;i++){const d=Math.hypot(i,j);if(d<sr)put(sx+i,sy+j,hex(d<sr-2?"#fff6cf":"#ffe59a"));else if(d<sr*1.8&&((i+j)&1)===0)put(sx+i,sy+j,hex("#fff1b8"),.35)}
    const cloud=(cx,cy,s)=>{const cw=Math.ceil(s*7),ch=Math.ceil(s*3),C=new Uint8Array((cw*2+1)*(ch+2)),ci=(i,j)=>(j+ch+1)*(cw*2+1)+i+cw;
      const blobs=[[-2.4,.7],[-1.2,1.05],[0,1.45],[1.3,1.1],[2.5,.75]];for(const[bx,br]of blobs){const r=br*s*1.15,ox=bx*s*1.25;for(let j=-ch;j<=0;j++)for(let i=-cw;i<=cw;i++)if((i-ox)*(i-ox)+(j+.15*s)*(j+.15*s)*1.15<=r*r)C[ci(i,j)]=1}
      const has=(i,j)=>i>=-cw&&i<=cw&&j>=-ch&&j<=0&&C[ci(i,j)];
      for(let j=-ch;j<=0;j++)for(let i=-cw;i<=cw;i++){if(!has(i,j))continue;let c;
-      if(!has(i,j-1))c="#c9d0da";else if(!has(i,j+1)||j===0)c="#6d7d96";else if(!has(i,j-2))c="#b4bfce";else if(j>-s*.7)c="#8493aa";else c="#a7b4c6";put(cx+i,cy+j,hex(c),.92)}};
+      if(!has(i,j-1))c="#ffffff";else if(!has(i,j+1)||j===0)c="#a9c6dc";else if(!has(i,j-2))c="#f4f9fc";else if(j>-s*.7)c="#d3e4ef";else c="#eaf3f8";put(cx+i,cy+j,hex(c),.96)}};
    [[.3,.18,4],[.62,.1,5],[.86,.32,3.5],[.48,.42,3],[.08,.55,3]].forEach(([fx,fy,s])=>cloud(W*fx,sky*fy,s*Math.max(.9,Math.min(1.6,W/260))));
    // خط السطح
    for(let X=0;X<W;X++){const yy=sky+Math.round(Math.sin(X*.35)*.6);put(X,yy,hex("#cfe3e0"),.9);put(X,yy+1,hex("#8cc3c8"),.6);if((X+((X/7)|0))%5===0)put(X,yy-1,hex("#e8f0ea"),.7)}
-   for(let y=Math.floor(sky*.88);y<sky;y++)for(let X=0;X<W;X++)if(((X*7+y*3)%23)===0)put(X,y,hex("#e0cfb0"),.25)}
+   for(let y=Math.floor(sky*.88);y<sky;y++)for(let X=0;X<W;X++)if(((X*7+y*3)%23)===0)put(X,y,hex("#ffffff"),.25)}
   // نقاط مضيئة (ضيائية حيوية)
   const GC=["#ff7fa8","#6fe3ef","#f2d27a","#b39cff"].map(hex);
   glows.forEach(([gx,gy,m],k)=>{const c=GC[k%4],s=m>1000?1:.75;put(gx,gy,c,s);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>put(gx+i,gy+j,c,.35*s))});

@@ -136,6 +136,7 @@ const CREATURES=[
 
 // الكائنات التي يلعب بها اللاعب — تُفتح بمجموع الأمتار
 const SKINS=[
+ {id:"shrimp",name:"نطّاط الجمبري",need:0},
  {id:"turtle",name:"رحّال السلحفاة",need:0},
  {id:"fish",name:"نونو سمكة المهرج",need:3000},
  {id:"octo",name:"حبّور الأخطبوط",need:10000},

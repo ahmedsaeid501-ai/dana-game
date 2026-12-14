@@ -53,6 +53,7 @@ input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 1px var(--edg
 #world.anim{transition:transform 1.6s cubic-bezier(.45,.05,.25,1)}
 #worldCv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
 #world .d{position:absolute}
+#world .d img.spr{filter:drop-shadow(0 0 1px rgba(4,8,15,.6)) drop-shadow(0 0 10px rgba(170,220,240,.22))}
 .surf{position:absolute;left:0;right:0;height:12px;background-size:96px 12px;image-rendering:pixelated;animation:surf 4s steps(32) infinite;opacity:.8}
 @keyframes surf{to{background-position:-96px 0}}
 .bob{animation:bob 3.6s steps(12) infinite}
@@ -106,8 +107,8 @@ main{position:relative;z-index:4}
 .hero{height:100vh;min-height:560px;position:relative;text-align:center}
 .hero .ttl{position:absolute;top:12vh;left:0;right:0}
 .hero h1{font-size:clamp(76px,14vw,150px);color:#f1ece0;letter-spacing:0;line-height:1.1;text-shadow:-3px 0 0 rgba(255,127,168,.55),3px 0 0 rgba(99,211,230,.55),0 6px 0 #0b1626,0 8px 24px rgba(0,0,0,.4)}
-.hero .tag{font-size:clamp(15px,2vw,18px);color:#a9c4d4;font-weight:600;margin-top:10px;letter-spacing:0}
-.hero .tag::before,.hero .tag::after{content:"";display:inline-block;width:46px;height:2px;background:repeating-linear-gradient(90deg,#6f8aa3 0 4px,transparent 4px 8px);vertical-align:middle;margin:0 12px}
+.hero .tag{display:inline-block;font-size:clamp(15px,2vw,18px);color:#e6eef4;font-weight:600;margin-top:12px;letter-spacing:0;background:rgba(10,18,32,.72);border:2px solid var(--line);box-shadow:0 0 0 2px var(--edge);padding:2px 14px}
+.hero .tag::before,.hero .tag::after{content:"";display:inline-block;width:6px;height:6px;background:var(--teal);vertical-align:middle;margin:0 10px}
 .hero .go{position:absolute;left:0;right:0;top:70vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px}
 .hero .go .pri{font-size:clamp(19px,2.6vw,23px);padding:12px 38px;min-height:62px}
 .hero .go small{color:#b6c6d4;font-size:14px;background:rgba(7,13,24,.6);padding:2px 10px}
@@ -302,7 +303,6 @@ pre.share{white-space:pre-wrap;font:inherit;font-size:15px;background:#08111e;bo
  .bar .mini{display:block}
  nav .lbl{display:none}
  .logo{font-size:21px}
- .hero .tag::before,.hero .tag::after{width:20px;margin:0 8px}
  .grp .row{grid-template-columns:minmax(0,1fr) 60px}.grp .row>span{grid-column:1;grid-row:2;font-size:15px}.grp .row>em{grid-row:1/3;grid-column:2}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -536,6 +536,7 @@ const CREATURES=[
 
 // الكائنات التي يلعب بها اللاعب — تُفتح بمجموع الأمتار
 const SKINS=[
+ {id:"shrimp",name:"نطّاط الجمبري",need:0},
  {id:"turtle",name:"رحّال السلحفاة",need:0},
  {id:"fish",name:"نونو سمكة المهرج",need:3000},
  {id:"octo",name:"حبّور الأخطبوط",need:10000},
@@ -566,7 +567,7 @@ const PX=(()=>{
  const PAL=[];RAMPS.forEach((r,ri)=>r.forEach((c,ci)=>PAL.push({c,ri,ci})));
  const near=(r,g,b)=>{let best=PAL[0],bd=1e9;for(const p of PAL){const dr=r-p.c[0],dg=g-p.c[1],db=b-p.c[2];const d=dr*dr*.3+dg*dg*.59+db*db*.11+(dr-dg)*(dr-dg)*.08+(dg-db)*(dg-db)*.08;if(d<bd){bd=d;best=p}}return best};
  const qcache=new Map();
- const quant=(r,g,b)=>{const k=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=qcache.get(k);if(!v){const l=r*.3+g*.59+b*.11;v=near(r*.82+l*.18,g*.82+l*.18,b*.82+l*.18);qcache.set(k,v)}return v};
+ const quant=(r,g,b)=>{const k=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=qcache.get(k);if(!v){const l=r*.3+g*.59+b*.11;v=near(r*.94+l*.06,g*.94+l*.06,b*.94+l*.06);qcache.set(k,v)}return v};
 
  // ===== تحويل SVG إلى صورة بكسل =====
  const SPR={},WAIT={};
@@ -583,7 +584,7 @@ const PX=(()=>{
      else if(!at(x,y-1)&&p.ci<R.length-1)c=R[p.ci+1];           // لمعة على الحافة العليا
      a[o]=c[0];a[o+1]=c[1];a[o+2]=c[2];a[o+3]=255}
     else{const n=at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1);    // خط إطار بلون داكن من نفس التدرّج
-     if(n){const c=RAMPS[n.ri][0];a[o]=c[0]*.6;a[o+1]=c[1]*.6;a[o+2]=c[2]*.7;a[o+3]=255}else a[o+3]=0}}
+     if(n){const c=RAMPS[n.ri][0];a[o]=c[0]*.45;a[o+1]=c[1]*.45;a[o+2]=c[2]*.55;a[o+3]=255}else a[o+3]=0}}
    x.putImageData(d,0,0);res(cv.toDataURL())};
   img.onerror=()=>res(null);img.src=svgURL(svg)})}
  // يعيد وسم صورة فورًا (رسم SVG مؤقتًا) ثم يستبدلها بنسخة البكسل حين تجهز
@@ -617,7 +618,7 @@ const PX=(()=>{
   const shade=(X,Y,k)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;a[i]*=k;a[i+1]*=k;a[i+2]*=k*1.04};
   const put=(X,Y,c,al=1)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;a[i]=lerp(a[i],c[0],al);a[i+1]=lerp(a[i+1],c[1],al);a[i+2]=lerp(a[i+2],c[2],al)};
   const M=new Uint8Array(W*H);// قناع الأشكال حتى لا يتضاعف التعتيم
-  const mark=(X,Y,v)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=Y*W+X;if(v>M[i])M[i]=v};
+  const CI=new Uint8Array(W*H);let REEF=0;const mark=(X,Y,v)=>{X|=0;Y|=0;if(X<0||Y<0||X>=W||Y>=H)return;const i=Y*W+X;if(v>M[i]){M[i]=v;CI[i]=REEF}};
   const disc=(cx,cy,r,v)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.8)mark(cx+i,cy+j,v)};
   const R=(()=>{let s=o.seed||7;return()=>{s=s*16807%2147483647;return s/2147483647}})();
   // مرجان متفرّع
@@ -628,7 +629,7 @@ const PX=(()=>{
   const sponge=(x0,y0,v)=>{const n=2+(R()*3|0);for(let k=0;k<n;k++){const xx=x0+k*4-n*2,hh=6+R()*12|0;for(let s=0;s<hh;s++){mark(xx,y0-s,v);mark(xx+1,y0-s,v);mark(xx+2,y0-s,v)}mark(xx+1,y0-hh,1)}};
   const rock=(x0,y0,rw,rh,v)=>{for(let j=-rh;j<=0;j++)for(let i=-rw;i<=rw;i++){const e=(i*i)/(rw*rw)+(j*j)/(rh*rh)+(vn((x0+i)/4,(y0+j)/4)-.5)*.6;if(e<1)mark(x0+i,y0+j,v)}};
   const fan=(x0,y0,r,v)=>{for(let k=0;k<9;k++){const an=-Math.PI*(.15+.7*k/8);for(let s=0;s<r;s++){mark(x0+Math.cos(an)*s,y0+Math.sin(an)*s,v)}}for(let rr=r*.4;rr<r;rr+=r*.2)for(let t=0;t<40;t++){const an=-Math.PI*(.15+.7*t/39);mark(x0+Math.cos(an)*rr,y0+Math.sin(an)*rr,v)}};
-  const glows=[];
+  const glows=[],REEFC=[null,["#c4566a","#f08aa0"],["#d07a3e","#f2b066"],["#5a8a4a","#9cc878"],["#7a5aa8","#b292e0"]].map(r=>r&&r.map(hex));
   // جدران صخرية على الجانبين تزداد اتساعًا كلما نزلنا
   const wallStart=o.wy(140)/P,wallW=y=>{const m=dep(y);return W*(.015+.06*Math.min(1,m/1500)+.07*Math.max(0,(m-6000)/5000))};
   for(let y=Math.floor(wallStart);y<H;y++){const ease=Math.min(1,(y-wallStart)/60),base=wallW(y)*ease;
@@ -638,7 +639,7 @@ const PX=(()=>{
   const edgeX=(y,side)=>{let X=side?W-1:0;const d=side?-1:1;while(X>=0&&X<W&&M[(y|0)*W+X]===2)X+=d;return X};
   for(let y=sky+14;y<H-10;y+=8+R()*22){const m=dep(y);for(const side of[0,1]){if(R()<.25)continue;
     const ex=edgeX(y,side),d=side?-1:1,yy=y|0;
-    if(m<220){const t=R();if(t<.4)branch(ex+d*(2+R()*6),yy,6+R()*6,-Math.PI/2+(R()-.5)*.6,2,3,3);else if(t<.7)kelp(ex+d*(1+R()*10),yy,20+R()*40|0,3);else if(t<.85)fan(ex+d*4,yy,8+R()*8,3);else sponge(ex+d*5,yy,3);rock(ex,yy,6+R()*8|0,3+R()*3|0,2)}
+    if(m<220){const t=R();REEF=1+(R()*4|0);if(t<.4)branch(ex+d*(2+R()*6),yy,6+R()*6,-Math.PI/2+(R()-.5)*.6,2,5,3);else if(t<.7)kelp(ex+d*(1+R()*10),yy,20+R()*40|0,5);else if(t<.85)fan(ex+d*4,yy,8+R()*8,5);else sponge(ex+d*5,yy,5);REEF=0;rock(ex,yy,6+R()*8|0,3+R()*3|0,2)}
     else if(m<1500){const t=R();if(t<.35)kelp(ex+d*(1+R()*6),yy,15+R()*30|0,3);else if(t<.6)sponge(ex+d*4,yy,3);else if(t<.8)branch(ex+d*3,yy,5+R()*4,-Math.PI/2-d*.5,1,3,2);else rock(ex+d*3,yy,4+R()*5|0,3,2)}
     else{if(R()<.5)rock(ex+d*2,yy,3+R()*6|0,2+R()*3|0,2);else sponge(ex+d*3,yy,3)}
     if(m>150&&R()<.7)for(let k=0;k<1+R()*3;k++)glows.push([ex+d*(2+R()*12),yy-R()*14,m])}}
@@ -648,18 +649,19 @@ const PX=(()=>{
   for(let y=0;y<H;y++)for(let X=0;X<W;X++){const v=M[y*W+X];if(!v)continue;const up=y>0?M[(y-1)*W+X]:0,m=dep(y),lit=Math.max(.0,1-m/1800);
    if(v===4){const g=hsh(X,y),s=hex(g>.93?"#3e3c3a":g>.6?"#2a2a2e":"#232328");put(X,y,s,.9);if(!up)put(X,y,hex("#4a4842"),.85);else if(M[Math.max(0,y-2)*W+X]!==4)put(X,y,hex("#353437"),.8);continue}
    if(v===1){shade(X,y,.35);continue}
+   if(v===5){const rc=REEFC[CI[y*W+X]]||REEFC[1];shade(X,y,.7);put(X,y,rc[up===5?0:1],.55);if(up!==5)put(X,y,rc[1],.5);continue}
    const k=v===2?.52:.62;shade(X,y,k);if(up!==v&&up<v)shade(X,y,1.45+lit*.3);else if(v===2&&vn(X/2.5,y/2.5)>.72)shade(X,y,1.18)}
   // سماء: شمس منخفضة وغيوم بكسل
-  if(sky>0){const sx=W*.12,sy=sky*.3,sr=Math.max(6,W*.025);for(let j=-sr*2;j<=sr*2;j++)for(let i=-sr*2;i<=sr*2;i++){const d=Math.hypot(i,j);if(d<sr)put(sx+i,sy+j,hex(d<sr-2?"#f3dfa8":"#e6c58a"));else if(d<sr*1.8&&((i+j)&1)===0)put(sx+i,sy+j,hex("#e9cf9a"),.25)}
+  if(sky>0){const sx=W*.12,sy=sky*.3,sr=Math.max(6,W*.025);for(let j=-sr*2;j<=sr*2;j++)for(let i=-sr*2;i<=sr*2;i++){const d=Math.hypot(i,j);if(d<sr)put(sx+i,sy+j,hex(d<sr-2?"#fff6cf":"#ffe59a"));else if(d<sr*1.8&&((i+j)&1)===0)put(sx+i,sy+j,hex("#fff1b8"),.35)}
    const cloud=(cx,cy,s)=>{const cw=Math.ceil(s*7),ch=Math.ceil(s*3),C=new Uint8Array((cw*2+1)*(ch+2)),ci=(i,j)=>(j+ch+1)*(cw*2+1)+i+cw;
      const blobs=[[-2.4,.7],[-1.2,1.05],[0,1.45],[1.3,1.1],[2.5,.75]];for(const[bx,br]of blobs){const r=br*s*1.15,ox=bx*s*1.25;for(let j=-ch;j<=0;j++)for(let i=-cw;i<=cw;i++)if((i-ox)*(i-ox)+(j+.15*s)*(j+.15*s)*1.15<=r*r)C[ci(i,j)]=1}
      const has=(i,j)=>i>=-cw&&i<=cw&&j>=-ch&&j<=0&&C[ci(i,j)];
      for(let j=-ch;j<=0;j++)for(let i=-cw;i<=cw;i++){if(!has(i,j))continue;let c;
-      if(!has(i,j-1))c="#c9d0da";else if(!has(i,j+1)||j===0)c="#6d7d96";else if(!has(i,j-2))c="#b4bfce";else if(j>-s*.7)c="#8493aa";else c="#a7b4c6";put(cx+i,cy+j,hex(c),.92)}};
+      if(!has(i,j-1))c="#ffffff";else if(!has(i,j+1)||j===0)c="#a9c6dc";else if(!has(i,j-2))c="#f4f9fc";else if(j>-s*.7)c="#d3e4ef";else c="#eaf3f8";put(cx+i,cy+j,hex(c),.96)}};
    [[.3,.18,4],[.62,.1,5],[.86,.32,3.5],[.48,.42,3],[.08,.55,3]].forEach(([fx,fy,s])=>cloud(W*fx,sky*fy,s*Math.max(.9,Math.min(1.6,W/260))));
    // خط السطح
    for(let X=0;X<W;X++){const yy=sky+Math.round(Math.sin(X*.35)*.6);put(X,yy,hex("#cfe3e0"),.9);put(X,yy+1,hex("#8cc3c8"),.6);if((X+((X/7)|0))%5===0)put(X,yy-1,hex("#e8f0ea"),.7)}
-   for(let y=Math.floor(sky*.88);y<sky;y++)for(let X=0;X<W;X++)if(((X*7+y*3)%23)===0)put(X,y,hex("#e0cfb0"),.25)}
+   for(let y=Math.floor(sky*.88);y<sky;y++)for(let X=0;X<W;X++)if(((X*7+y*3)%23)===0)put(X,y,hex("#ffffff"),.25)}
   // نقاط مضيئة (ضيائية حيوية)
   const GC=["#ff7fa8","#6fe3ef","#f2d27a","#b39cff"].map(hex);
   glows.forEach(([gx,gy,m],k)=>{const c=GC[k%4],s=m>1000?1:.75;put(gx,gy,c,s);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>put(gx+i,gy+j,c,.35*s))});
@@ -736,12 +738,13 @@ snail:`<svg viewBox="0 0 130 70"><path d="M10 34Q10 14 38 14Q76 16 124 34Q76 52 
 amphi:`<svg viewBox="0 0 120 80"><g stroke="#d6cdb5" stroke-width="2" stroke-linecap="round"><path d="M30 50l-6 16M44 56l-4 16M58 58v16M72 56l4 16M86 50l6 14"/><path d="M18 34Q6 20 4 6M20 32Q14 14 20 2"/></g><g fill="#efe6cf"><ellipse cx="24" cy="38" rx="12" ry="11"/><ellipse cx="38" cy="44" rx="11" ry="13"/><ellipse cx="52" cy="47" rx="11" ry="13"/><ellipse cx="66" cy="47" rx="11" ry="13"/><ellipse cx="80" cy="44" rx="11" ry="12"/><ellipse cx="93" cy="38" rx="10" ry="10"/><path d="M100 34L116 26L110 42Z"/></g><circle cx="20" cy="34" r="3" fill="#20100a"/></svg>`,
 pearl:`<svg viewBox="0 0 120 100"><circle cx="60" cy="56" r="46" fill="#fff4d6" opacity=".2"/><path d="M14 62Q24 18 60 14Q96 18 106 62Q60 50 14 62Z" fill="#9a86ad"/><g stroke="#7d6a8f" stroke-width="3" fill="none"><path d="M60 16V50M60 16Q42 34 34 56M60 16Q78 34 86 56"/></g><circle cx="60" cy="58" r="16" fill="#fff6e4"/><circle cx="54" cy="52" r="5" fill="#fff"/><path d="M14 64Q60 100 106 64Q96 86 60 90Q24 86 14 64Z" fill="#7d6a8f"/></svg>`
 };
+ART.shrimp=`<svg viewBox="0 0 130 100"><g transform="translate(130,0) scale(-1,1)"><g fill="none" stroke="#f2a48a" stroke-width="2.6" stroke-linecap="round"><path d="M104 40Q86 6 46 4"/><path d="M102 42Q76 16 34 18"/></g><g stroke="#c9503d" stroke-width="3" stroke-linecap="round"><path d="M62 68l-4 12M72 70l-2 12M82 68l1 12M90 64l4 10"/></g><path d="M14 64L2 54L6 72L2 88L20 76Z" fill="#e2644c"/><path d="M14 66L8 80L22 78Z" fill="#f0846a"/><ellipse cx="26" cy="66" rx="11" ry="9" fill="#f27a5e"/><ellipse cx="40" cy="62" rx="12" ry="12" fill="#f5876a"/><ellipse cx="55" cy="56" rx="13" ry="15" fill="#f79377"/><ellipse cx="70" cy="52" rx="13" ry="16" fill="#f89c80"/><path d="M68 34Q100 26 112 40Q114 56 96 64Q78 70 66 64Z" fill="#fba68b"/><path d="M108 38L126 30L112 44Z" fill="#f27a5e"/><g stroke="#d65b45" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M33 56q4 10 0 19M47 48q5 12 0 25M62 40q6 14 0 30"/></g><path d="M22 72Q50 80 92 64" stroke="#ffd2bf" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 36Q90 32 100 38" stroke="#ffd9c9" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="44" r="7" fill="#1a0d10"/><circle cx="102" cy="41.5" r="2.4" fill="#fff"/><path d="M96 56q5 3 9 -1" stroke="#7a2418" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="88" cy="54" r="3.2" fill="#ff5f6e" opacity=".55"/></g></svg>`;
 ART.boat=`<svg viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="5"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#e8dcc0"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#d6c4a0"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="4"/><circle cx="60" cy="92" r="4" fill="#3b2a1c"/><circle cx="96" cy="94" r="4" fill="#3b2a1c"/><circle cx="132" cy="92" r="4" fill="#3b2a1c"/></svg>`;
 ART.school=`<svg viewBox="0 0 90 40"><g fill="#6f9bb8">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg>`;
 ART.mjelly=`<svg viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fc8e6"/><g stroke="#9fc8e6" stroke-width="7" fill="none"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg>`;
-const ARTW={whale:60,squid:60,boat:56,pearl:44,school:30,mjelly:14,cucumber:44,snail:42,dolphin:48};
+const ARTW={whale:96,squid:96,boat:64,pearl:64,school:36,mjelly:18,cucumber:64,snail:64,dolphin:80};
 const artKey=id=>ART[{clown:"fish"}[id]||id]?({clown:"fish"}[id]||id):"turtle";
-const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||40)};
+const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||64)};
 function pearlSVG(p){return PX.img("p_"+(p==null?"x":tier(p)[1]),pearlRaw(p),30,"pearl")}
 function pearlRaw(p){if(p==null)return`<svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="26" fill="none" stroke="#5d7a96" stroke-width="5" stroke-dasharray="8 7"/><path d="M38 44l24 24M62 44L38 68" stroke="#ff7a59" stroke-width="5" stroke-linecap="round"/></svg>`;
  const t=tier(p)[1];const col={"حصاة":["#9aa3a6","#5d676b"],"صدفة":["#ffd9c2","#d98b6a"],"مرجانة":["#ff9b7d","#c4452e"],"لؤلؤة":["#fffaf0","#b9a98f"],"لؤلؤة سوداء":["#8a9ab8","#141a2a"]}[t];
@@ -766,7 +769,7 @@ function buildWorld(){
 let worldW=0;
 function drawWorld(){const W=innerWidth;if(Math.abs(W-worldW)<2)return;worldW=W;const H=wy(MAXM)+700;
  PX.world($("worldCv"),{w:W,h:H,px:W<760?3:4,sky:SKY,maxm:MAXM,wy,seed:42,depthAt:y=>{if(y<SKY)return 0;for(let i=1;i<MAP.length;i++){const[a,pa]=MAP[i-1],[b,pb]=MAP[i];if(y<=SKY+pb)return a+(y-SKY-pa)/(pb-pa)*(b-a)}return MAXM},
-  stops:[[0,"#17243f"],[SKY*.45,"#2c4466"],[SKY*.8,"#5d7590"],[SKY-1,"#a99a88"],[SKY,"#4f8c9c"],[wy(120),"#336f86"],[wy(400),"#24506e"],[wy(1000),"#18375a"],[wy(2500),"#10253f"],[wy(4000),"#0c1b30"],[wy(6000),"#091425"],[wy(10000),"#070e1b"],[wy(10990),"#0a0f19"],[H,"#08090d"]]})}
+  stops:[[0,"#4b97cf"],[SKY*.55,"#7fbbe0"],[SKY*.9,"#b9def0"],[SKY-1,"#d8eef4"],[SKY,"#3aaac8"],[wy(60),"#2b93b6"],[wy(180),"#22769c"],[wy(400),"#1b5880"],[wy(700),"#18456c"],[wy(1000),"#18375a"],[wy(2500),"#10253f"],[wy(4000),"#0c1b30"],[wy(6000),"#091425"],[wy(10000),"#070e1b"],[wy(10990),"#0a0f19"],[H,"#08090d"]]})}
 const zoneOf=m=>[...ZONES].reverse().find(z=>m>=z.from);
 function camY(){const H=innerHeight;
  if(VIEW==="home")return-(SKY-H*.6)-scrollY*.55;
@@ -781,7 +784,7 @@ function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760
  if(vis){b.style.setProperty("--bx",x+"px");b.style.setProperty("--by",y+"px")}
  b.style.opacity=vis?1:0;b.querySelector(".in").classList.toggle("bob",VIEW==="home");b.querySelector(".in").classList.toggle("swim",VIEW!=="home")}
 function buddyFx(c){const b=$("buddy");b.classList.remove("hop","sad","joy");void b.offsetWidth;b.classList.add(c);later(()=>b.classList.remove(c),1100)}
-function setSkinArt(){const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
+function setSkinArt(){if(S.get("skin",null)==null)S.set("skin","shrimp");const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
 function gaugeTicks(){$("gTube").insertAdjacentHTML("beforeend",[200,1000,4000,6000,11000].map(m=>`<span class="tk" style="top:${Math.sqrt(m/MAXM)*100}%">${ar(m)}</span>`).join(""))}
 function snow(){$("snow").innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*100}%;animation-duration:${12+Math.random()*14}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
 
