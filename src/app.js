@@ -64,6 +64,19 @@ ART.shrimp=`<svg viewBox="0 0 130 100"><g transform="translate(130,0) scale(-1,1
 ART.boat=`<svg viewBox="0 0 190 110"><path d="M96 6V82" stroke="#3b2a1c" stroke-width="5"/><path d="M98 8Q150 40 166 80L98 80Z" fill="#e8dcc0"/><path d="M94 14Q60 50 40 80L94 80Z" fill="#d6c4a0"/><path d="M8 80H182L168 100Q96 108 26 100Z" fill="#7a4e2c"/><path d="M14 86H176" stroke="#a87146" stroke-width="4"/><circle cx="60" cy="92" r="4" fill="#3b2a1c"/><circle cx="96" cy="94" r="4" fill="#3b2a1c"/><circle cx="132" cy="92" r="4" fill="#3b2a1c"/></svg>`;
 ART.school=`<svg viewBox="0 0 90 40"><g fill="#6f9bb8">${[[10,10],[30,22],[50,8],[60,28],[78,16]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="3.5"/><path d="M${a+6} ${b}l6-4v8z"/>`).join("")}</g></svg>`;
 ART.mjelly=`<svg viewBox="0 0 100 120"><path d="M12 56Q12 12 50 12Q88 12 88 56Z" fill="#9fc8e6"/><g stroke="#9fc8e6" stroke-width="7" fill="none"><path d="M30 58q-6 20 0 40M50 58v44M70 58q6 20 0 40"/></g></svg>`;
+// ألوان أزهى وأحلى للكائنات
+const RECOLOR={
+ shrimp:{"#f27a5e":"#ff7f9a","#f5876a":"#ff8ea6","#f79377":"#ff9cb1","#f89c80":"#ffa8bb","#fba68b":"#ffb4c4","#e2644c":"#f06a8a","#f0846a":"#ff8aa5","#d65b45":"#e0577e","#c9503d":"#d0507a","#ffd2bf":"#ffe0e8","#ffd9c9":"#ffe6ee","#f2a48a":"#ffb0c4"},
+ turtle:{"#2f7a4c":"#1f6f78","#4fa36a":"#2fb3a6","#5aa874":"#4cbfa8","#6cc189":"#5fd6c2","#8fd6a2":"#a8f0de","#ff9e9e":"#ff8fb0"},
+ fish:{"#ff7a2e":"#ff9f43","#ff8c3a":"#ffb547","#7a2a0a":"#8a4a10"},
+ octo:{"#e46b93":"#8f6ff0","#f07ea2":"#b39cff","#ff4f7d":"#ff7fb8","#7a1a3a":"#3a1a6a"},
+ jelly:{"#b38cff":"#7fcaf2","#c7a6ff":"#bde6fb","#dcc6ff":"#ffb3c4","#20103a":"#0d2a3a"},
+ whale:{"#6683a3":"#5b7fe0","#53708f":"#4a66c8","#3f5671":"#33489a","#9db4cc":"#b8cdf8"},
+ angler:{"#4a3b60":"#5a3f86","#3a2e4c":"#46307a"},
+ dolphin:{"#6aaed6":"#6cc4f0","#4f8fb8":"#4aa2d8"},
+ squid:{"#d0625a":"#ff7f7f","#c4554f":"#f06a78","#b3463f":"#e05a6a","#a33a35":"#c8445a"},
+ dumbo:{"#f2a07b":"#ff9fb0","#f7b796":"#ffc2cc","#e98e6c":"#f2849c"}};
+for(const k in RECOLOR)for(const[a,b]of Object.entries(RECOLOR[k]))ART[k]=ART[k].split(a).join(b);
 const ARTW={whale:96,squid:96,boat:64,pearl:64,school:36,mjelly:18,cucumber:64,snail:64,dolphin:80};
 const artKey=id=>ART[{clown:"fish"}[id]||id]?({clown:"fish"}[id]||id):"turtle";
 const art=id=>{const k=artKey(id);return PX.img("a_"+k,ART[k],ARTW[k]||64)};
@@ -100,12 +113,14 @@ let camRAF=0;
 function applyCam(anim){const w=$("world");w.classList.toggle("anim",!!anim);w.style.transform=`translateY(${camY()}px)`;placeBuddy(anim);
  const m=VIEW==="home"?0:(VIEW==="play"||VIEW==="end")?DEPTH:MENU_DEPTH;$("snow").style.opacity=m>120?Math.min(.9,m/1500):0;
  const g=$("gauge");g.classList.toggle("on",VIEW==="play"||VIEW==="end");$("gMk").style.top=(Math.sqrt(Math.min(m,MAXM)/MAXM)*100)+"%";$("gNum").textContent=ar(Math.round(m));$("gZone").textContent=zoneOf(m).name;$("pDepth").textContent=ar(Math.round(DEPTH))}
-function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760?110:150;b.style.width=bw+"px";b.classList.toggle("move",!!anim);let x,y,vis=true;
+function placeBuddy(anim){const b=$("buddy"),W=innerWidth,H=innerHeight,bw=W<760?88:118;b.style.width=bw+"px";b.classList.toggle("move",!!anim);let x,y,vis=true;
  if(VIEW==="home"){x=W/2-bw/2;y=H*.6-scrollY*.55-bw*.5}
  else{const gap=(W-800)/2;if(gap<bw+100)vis=false;else{x=90+(gap-90)/2-bw/2;y=H*.46-bw*.35}}
  if(vis){b.style.setProperty("--bx",x+"px");b.style.setProperty("--by",y+"px")}
- b.style.opacity=vis?1:0;b.querySelector(".in").classList.toggle("bob",VIEW==="home");b.querySelector(".in").classList.toggle("swim",VIEW!=="home")}
+ b.style.opacity=vis?1:0;b.classList.toggle("tap",VIEW==="home");b.querySelector(".in").classList.toggle("bob",VIEW==="home");b.querySelector(".in").classList.toggle("swim",VIEW!=="home")}
 function buddyFx(c){const b=$("buddy");b.classList.remove("hop","sad","joy");void b.offsetWidth;b.classList.add(c);later(()=>b.classList.remove(c),1100)}
+function buddyTap(){const b=$("buddy");if(!b.classList.contains("tap"))return;sfx("pop");buddyFx(["joy","spin","wig"][rnd(3)]);
+ const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const e=document.createElement("i");e.className="bub";e.style.left=(r.left+r.width*(.3+Math.random()*.4))+"px";e.style.top=(r.top+r.height*.3)+"px";e.style.animationDelay=(i*.08)+"s";e.style.setProperty("--dx",(Math.random()*60-30)+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}}
 function setSkinArt(){if(S.get("skin",null)==null)S.set("skin","shrimp");const s=S.get("skin","turtle");$("buddy").querySelector(".in").innerHTML=art(s);$("mini").innerHTML=art(s)}
 function gaugeTicks(){$("gTube").insertAdjacentHTML("beforeend",[200,1000,4000,6000,11000].map(m=>`<span class="tk" style="top:${Math.sqrt(m/MAXM)*100}%">${ar(m)}</span>`).join(""))}
 function snow(){$("snow").innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*100}%;animation-duration:${12+Math.random()*14}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.6}"></i>`).join("")}
@@ -427,7 +442,7 @@ function initHome(){$("modes").innerHTML=MODES.map(m=>`<button class="mode${m.bi
 $("goHome").onclick=async()=>{if(PARTY&&PARTY.kind==="online"&&PARTY.phase!=="final"){await netLeave()}home()};
 $("bDaily").onclick=()=>startMode("daily");$("bFriends").onclick=()=>startMode("friends");$("bArch").onclick=archive;
 $("bHow").onclick=()=>$("howSec").scrollIntoView({behavior:"smooth"});
-$("nColl").onclick=coll;$("nStats").onclick=stats;
+$("nColl").onclick=coll;$("buddy").onclick=buddyTap;$("nStats").onclick=stats;
 $("nSound").onclick=()=>{muted=!muted;S.set("mute",muted);soundBtn();sfx("pop")};
 let raf=0;addEventListener("scroll",()=>{if(VIEW!=="home"||raf)return;raf=requestAnimationFrame(()=>{raf=0;applyCam(false)})},{passive:true});
 addEventListener("resize",()=>{applyCam(false);clearTimeout(drawWorld.t);drawWorld.t=setTimeout(drawWorld,250)});

@@ -14,7 +14,13 @@ const PX=(()=>{
   "#221c38 #33294f #4a3d70 #66579a #8d7fc0 #b9aee0",
   "#4a3a1e #7a5f2a #a8843a #d0aa4c #ecc964 #f8e49a",
   "#1e2128 #3a3f4a #5d6573 #8a93a1 #bcc3cc #e6e9ee"
- ].map(r=>r.split(" ").map(hex));
+,
+  "#7a2244 #a8325a #d04a72 #f06a8a #ff8aa5 #ffb3c4 #ffd9e2",
+  "#0f4f50 #1f8f8a #2fb3a6 #5fd6c2 #a8f0de",
+  "#8a4a10 #c06a1a #ff9f43 #ffc35a #ffe08a",
+  "#2e2070 #4a34a8 #6a4ad0 #8f6ff0 #b39cff #d6c8ff",
+  "#1e2c6a #33489a #4a66c8 #5b7fe0 #86a6f2 #b8cdf8",
+  "#15507a #2a86c0 #4aa8e0 #7fcaf2 #bde6fb" ].map(r=>r.split(" ").map(hex));
  const PAL=[];RAMPS.forEach((r,ri)=>r.forEach((c,ci)=>PAL.push({c,ri,ci})));
  const near=(r,g,b)=>{let best=PAL[0],bd=1e9;for(const p of PAL){const dr=r-p.c[0],dg=g-p.c[1],db=b-p.c[2];const d=dr*dr*.3+dg*dg*.59+db*db*.11+(dr-dg)*(dr-dg)*.08+(dg-db)*(dg-db)*.08;if(d<bd){bd=d;best=p}}return best};
  const qcache=new Map();
