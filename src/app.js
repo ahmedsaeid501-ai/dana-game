@@ -431,8 +431,8 @@ function startMode(id){stopAll();if(PARTY&&PARTY.kind!=="online")PARTY=null;
  if(id==="endless")return startEndless();if(id==="blitz")return startBlitz();if(id==="net")return startNet();
  if(id==="friends"){show("friends");return renderLobby()}if(id==="local")return localSetup();if(id==="arch")return archive()}
 function home(){stopAll();if(PARTY&&PARTY.kind==="local")PARTY=null;const n=dayNum(),r=S.get("day_"+n,null);
- $("dayNote").textContent=r?`لعبت غوصة اليوم #${ar(n)} وحصلت على ${ar(r.t)} نقطة. جرّب نمطًا آخر بالأسفل.`:`غوصة اليوم #${ar(n)} بانتظارك · ${ar(QS.length)} فئة في بنك الأسئلة`;
- $("bDaily").textContent=r?"▼ اعرض نتيجة اليوم ▼":"▼ ابدأ غوصة اليوم ▼";show("home")}
+ $("dayNote").textContent=r?`أنهيت غوصة اليوم #${ar(n)} بـ ${ar(r.t)} نقطة، فالزر يبدأ لك غوصًا حرًا بأسئلة جديدة. نتيجتك محفوظة في الأرشيف.`:`غوصة اليوم #${ar(n)} بانتظارك · ${ar(QS.length)} سؤالًا في بنك الأسئلة`;
+ $("bDaily").textContent="▼ ابدأ الغوص ▼";show("home")}
 function initHome(){$("modes").innerHTML=MODES.map(m=>`<button class="mode${m.big?" big":""}" data-m="${m.id}">${IC[m.id]}<h3>${m.n}</h3><p>${m.d}</p><span class="chips">${m.c.map(x=>`<span class="chip">${x}</span>`).join("")}</span></button>`).join("");
  $("modes").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sfx("pop");startMode(b.dataset.m)});
  $("tiers").innerHTML=TIERS.map((t,i)=>{const p=[25,8,3,.8,.1][i];return`<div class="zone"><div style="display:flex;align-items:center;gap:10px"><div style="width:56px;flex:none">${pearlSVG(p)}</div><div><b>${t[1]}</b><span>${i===0?"١٥٪ فأكثر":i===4?"أقل من ٠٫٤٪":`${pct(t[0])} – ${pct(TIERS[i-1][0])}`}</span></div></div><p>إجابة ${t[2]}. مثال: ${p>=15?"«تفاح» حين يُسأل عن فاكهة":p>=5?"«عنب»":p>=1.5?"«رمان»":p>=.4?"«أفوكادو»":"«رامبوتان»"} · ${p>=15?"تقريبًا ٥–٥٥ نقطة":p>=5?"٥٥–٨٥ نقطة":p>=1.5?"٨٥–٩٥ نقطة":"٩٥–١٠٠ نقطة"}</p></div>`}).join("")+`<p class="muted" style="margin:6px 0 0">النقاط = ١٠٠ ناقص ثلاثة أضعاف نسبة من قالوا إجابتك (بحد أدنى ٥). الإجابة الخاطئة تأخذ صفرًا. نتسامح مع الهمزات والتاء المربوطة و«ال» التعريف وخطأ إملائي واحد.</p>`;
@@ -440,7 +440,7 @@ function initHome(){$("modes").innerHTML=MODES.map(m=>`<button class="mode${m.bi
 
 // ================= الربط =================
 $("goHome").onclick=async()=>{if(PARTY&&PARTY.kind==="online"&&PARTY.phase!=="final"){await netLeave()}home()};
-$("bDaily").onclick=()=>startMode("daily");$("bFriends").onclick=()=>startMode("friends");$("bArch").onclick=archive;
+$("bDaily").onclick=()=>startMode(S.get("day_"+dayNum(),null)?"free":"daily");$("bFriends").onclick=()=>startMode("friends");$("bArch").onclick=archive;
 $("bHow").onclick=()=>$("howSec").scrollIntoView({behavior:"smooth"});
 $("nColl").onclick=coll;$("buddy").onclick=buddyTap;$("nStats").onclick=stats;
 $("nSound").onclick=()=>{muted=!muted;S.set("mute",muted);soundBtn();sfx("pop")};
